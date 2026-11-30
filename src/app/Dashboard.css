@@ -30,10 +30,11 @@
   padding: 2px 3px;
   border: 1px solid var(--glass-border);
   border-radius: 999px;
-  background: var(--menu-bg);
+  background: var(--glass-bg);
   color: var(--glass-text);
   text-shadow: none;
-  box-shadow: var(--shadow-popover);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .slot__navigation button {
