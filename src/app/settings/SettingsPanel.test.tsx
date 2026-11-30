@@ -30,6 +30,7 @@ describe("Settings panel layout", () => {
       "Appearance",
       "Links",
       "Widgets",
+      "Position layout",
       "Password",
       "Backup",
     ]);

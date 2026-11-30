@@ -11,6 +11,7 @@ All notable changes to Weborg. Versions follow
   the new tab.
 - Show widgets one at a time with a carousel in any screen position.
   Each carousel holds up to five widgets, and all nine positions can use one.
+- Adjust the size of each part of the clock and date independently.
 
 ## 0.2.5
 

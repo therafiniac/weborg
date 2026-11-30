@@ -2,6 +2,7 @@ import {
   CAROUSEL_CAPACITY,
   carouselPositionsFor,
   countWidgetsAt,
+  POSITIONS,
   type Position,
 } from "@/core/layout/positions";
 import { createId } from "@/core/storage/ids";
@@ -14,6 +15,13 @@ export function canAddWidgetAt(settings: Settings, position: Position) {
     !settings.carouselPositions.includes(position) ||
     countWidgetsAt(settings.widgets, position) < CAROUSEL_CAPACITY
   );
+}
+
+export function defaultWidgetPosition(
+  settings: Settings,
+): Position | undefined {
+  if (canAddWidgetAt(settings, "middle-centre")) return "middle-centre";
+  return POSITIONS.find((position) => canAddWidgetAt(settings, position));
 }
 
 export function setWidgetCarousels(

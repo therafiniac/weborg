@@ -1,4 +1,11 @@
-import { Archive, Image, KeyRound, LayoutGrid, Type } from "lucide-react";
+import {
+  Archive,
+  Columns3,
+  Image,
+  KeyRound,
+  LayoutGrid,
+  Type,
+} from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import Background from "@/app/Background";
@@ -8,6 +15,7 @@ import AppearanceSettings from "@/app/settings/AppearanceSettings";
 import BackgroundSettings from "@/app/settings/BackgroundSettings";
 import DataSettings from "@/app/settings/DataSettings";
 import PasswordSettings from "@/app/settings/PasswordSettings";
+import PositionLayoutSettings from "@/app/settings/PositionLayoutSettings";
 import SettingsPanel from "@/app/settings/SettingsPanel";
 import WidgetList from "@/app/settings/WidgetList";
 import WidgetSection from "@/app/settings/WidgetSection";
@@ -140,6 +148,17 @@ export default function App() {
               icon: LayoutGrid,
               content: (
                 <WidgetList settings={settings} onChange={saveSettings} />
+              ),
+            },
+            {
+              id: "position-layout",
+              label: "Position layout",
+              icon: Columns3,
+              content: (
+                <PositionLayoutSettings
+                  settings={settings}
+                  onChange={saveSettings}
+                />
               ),
             },
             {

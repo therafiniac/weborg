@@ -1,26 +1,18 @@
 import { ArrowRight, ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
 import { useId, useState } from "react";
 
-import {
-  CAROUSEL_CAPACITY,
-  countWidgetsAt,
-  POSITIONS,
-  POSITION_LABELS,
-  type Position,
-} from "@/core/layout/positions";
+import { POSITION_LABELS, type Position } from "@/core/layout/positions";
 import type { Settings, WidgetInstance } from "@/core/storage/settings";
 import {
   addWidget,
-  canAddWidgetAt,
+  defaultWidgetPosition,
   moveWidget,
   removeWidget,
-  setWidgetCarousels,
   sortWidgets,
   updateWidget,
 } from "@/core/widgets/actions";
 import { removeWidgetData, useWidgetData } from "@/core/widgets/data";
 import type { WidgetDefinition } from "@/core/widgets/types";
-import { SelectField } from "@/ui/fields";
 import { getWidget, widgets } from "@/widgets";
 
 import { useSettingsNav } from "./SettingsPanel";
@@ -37,8 +29,8 @@ interface Props {
 export default function WidgetList({ settings, onChange }: Props) {
   const addId = useId();
   const [newType, setNewType] = useState(widgets[0]?.type ?? "");
-  const [newPosition, setNewPosition] = useState<Position>("middle-centre");
-  const canAdd = canAddWidgetAt(settings, newPosition);
+  const newPosition = defaultWidgetPosition(settings);
+  const goTo = useSettingsNav();
   const sorted = sortWidgets(settings.widgets);
 
   const handleRemove = (instance: WidgetInstance, name: string) => {
@@ -52,7 +44,13 @@ export default function WidgetList({ settings, onChange }: Props) {
 
   return (
     <>
-      <PositionLayout settings={settings} onChange={onChange} />
+      <button
+        type="button"
+        className="button widget-list__layout-link"
+        onClick={() => goTo("position-layout")}
+      >
+        Position layout <ArrowRight size={16} aria-hidden />
+      </button>
       {sorted.length === 0 && (
         <p className="hint">No widgets yet. Add one below.</p>
       )}
@@ -114,98 +112,31 @@ export default function WidgetList({ settings, onChange }: Props) {
             </option>
           ))}
         </select>
-        <WidgetPositionField
-          settings={settings}
-          label="Add at position"
-          value={newPosition}
-          onChange={setNewPosition}
-        />
         <button
           type="button"
           className="button button--primary"
-          disabled={!canAdd}
+          disabled={!newPosition}
           onClick={() =>
+            newPosition &&
             onChange(addWidget(settings, newType, newPosition).settings)
           }
         >
           <Plus size={16} aria-hidden /> Add widget
         </button>
       </div>
-      {!canAdd && (
-        <p className="hint">Choose another position to add a widget.</p>
+      {!newPosition ? (
+        <p className="hint">
+          All carousels are full. Free a spot or switch a position to Stack.
+        </p>
+      ) : (
+        newPosition !== "middle-centre" && (
+          <p className="hint">
+            Centre is full. New widgets start at{" "}
+            {POSITION_LABELS[newPosition].toLowerCase()}.
+          </p>
+        )
       )}
     </>
-  );
-}
-
-const layoutPositions = POSITIONS.map((position) => ({
-  value: position,
-  label: POSITION_LABELS[position],
-}));
-
-function PositionLayout({ settings, onChange }: Props) {
-  const [position, setPosition] = useState<Position>("middle-centre");
-  const count = countWidgetsAt(settings.widgets, position);
-  const tooManyWidgets = count > CAROUSEL_CAPACITY;
-  const canEnableAll = POSITIONS.every(
-    (entry) => countWidgetsAt(settings.widgets, entry) <= CAROUSEL_CAPACITY,
-  );
-  const carouselEnabled = settings.carouselPositions.includes(position);
-  return (
-    <details className="widget-list__layout">
-      <summary>Position layout</summary>
-      <div className="widget-list__layout-fields">
-        <SelectField
-          label="Layout position"
-          options={layoutPositions}
-          value={position}
-          onChange={setPosition}
-        />
-        <SelectField
-          label="Show widgets"
-          options={
-            [
-              { value: "stack", label: "Stack together" },
-              {
-                value: "carousel",
-                label: "Carousel (one at a time)",
-                disabled: tooManyWidgets,
-              },
-            ] as const
-          }
-          value={carouselEnabled ? "carousel" : "stack"}
-          onChange={(mode) => {
-            const positions = settings.carouselPositions.filter(
-              (entry) => entry !== position,
-            );
-            if (mode === "carousel") positions.push(position);
-            onChange(setWidgetCarousels(settings, positions));
-          }}
-        />
-      </div>
-      <p className="widget-list__layout-hint hint">
-        {tooManyWidgets
-          ? `Move or remove widgets until this position has ${CAROUSEL_CAPACITY} or fewer.`
-          : `${count} of ${CAROUSEL_CAPACITY} carousel slots used.`}
-      </p>
-      <button
-        type="button"
-        className="button"
-        disabled={
-          !canEnableAll ||
-          settings.carouselPositions.length === POSITIONS.length
-        }
-        onClick={() => onChange(setWidgetCarousels(settings, POSITIONS))}
-      >
-        Use carousel in all positions
-      </button>
-      {!canEnableAll && !tooManyWidgets && (
-        <p className="widget-list__layout-hint hint">
-          Every position must have {CAROUSEL_CAPACITY} or fewer widgets to
-          enable all carousels.
-        </p>
-      )}
-    </details>
   );
 }
 

@@ -1,4 +1,11 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { fakeBrowser } from "wxt/testing/fake-browser";
 
@@ -60,8 +67,8 @@ describe("Widget management", () => {
     const user = await openSettings();
     const search = await screen.findByRole("searchbox");
     await user.type(search, "draft search");
-    await user.click(screen.getByText("Position layout"));
-    await user.selectOptions(screen.getByLabelText("Show widgets"), "carousel");
+    await user.click(screen.getByRole("button", { name: "Position layout" }));
+    await user.click(screen.getByRole("button", { name: "Centre carousel" }));
     await waitFor(async () =>
       expect((await settingsItem.getValue()).carouselPositions).toEqual([
         "middle-centre",
@@ -73,16 +80,19 @@ describe("Widget management", () => {
       name: "Widgets: middle centre",
     });
     const carousel = within(position);
-    const navigation = within(
-      carousel.getByRole("group", { name: "Widget navigation" }),
-    );
-    expect(navigation.getByRole("status")).toHaveTextContent("Clock");
+    const controls = carousel.getByRole("group", { name: "Widget navigation" });
+    const navigation = within(controls);
+    expect(controls.textContent).toBe("");
+    expect(
+      navigation.getByRole("button", { name: /Show Clock/ }),
+    ).toHaveAttribute("aria-pressed", "true");
     expect(carousel.queryByRole("searchbox")).toBeNull();
-    await user.click(carousel.getByRole("button", { name: "Previous widget" }));
-    expect(navigation.getByRole("status")).toHaveTextContent("Quick Links");
-    await user.click(carousel.getByRole("button", { name: "Previous widget" }));
+    await user.click(
+      navigation.getByRole("button", { name: /Show Quick Links/ }),
+    );
+    await user.click(navigation.getByRole("button", { name: /Show Search/ }));
     expect(carousel.getByRole("searchbox")).toHaveValue("draft search");
-    await user.click(carousel.getByRole("button", { name: "Next widget" }));
+    await user.click(navigation.getByRole("button", { name: /Show Clock/ }));
     expect(carousel.queryByRole("searchbox")).toBeNull();
   });
 
@@ -103,33 +113,64 @@ describe("Widget management", () => {
     );
   });
 
-  it("sets all positions to carousel and lets the user add to a different spot when one fills", async () => {
+  it("toggles carousels together or separately and adds widgets without a position picker", async () => {
     const user = await openSettings();
-    await user.click(screen.getByText("Position layout"));
-    await user.click(
-      screen.getByRole("button", { name: "Use carousel in all positions" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Position layout" }));
+    const all = screen.getByRole("button", {
+      name: "Carousel in all positions",
+    });
+    await user.click(all);
     await waitFor(async () =>
       expect((await settingsItem.getValue()).carouselPositions).toEqual(
         POSITIONS,
       ),
     );
-    const add = screen.getByRole("button", { name: "Add widget" });
-    await user.click(add);
-    expect(add).toBeDisabled();
-    expect(
-      screen.getByRole("option", { name: "Centre (carousel full)" }),
-    ).toBeDisabled();
-    await user.selectOptions(
-      screen.getByLabelText("Add at position"),
-      "bottom-left",
+    expect(all).toHaveAttribute("aria-pressed", "true");
+    await user.click(
+      screen.getByRole("button", { name: "Bottom left carousel" }),
     );
+    expect(all).toHaveAttribute("aria-pressed", "mixed");
+    await user.click(all);
+    await user.click(all);
+    expect(all).toHaveAttribute("aria-pressed", "false");
+    await user.click(all);
+    await user.click(screen.getByRole("tab", { name: "Widgets" }));
+    const add = screen.getByRole("button", { name: "Add widget" });
+    expect(screen.queryByLabelText("Add at position")).toBeNull();
+    await user.click(add);
     await user.click(add);
     await waitFor(async () =>
       expect((await settingsItem.getValue()).widgets.at(-1)?.position).toBe(
-        "bottom-left",
+        "top-left",
       ),
     );
+  });
+
+  it("sizes clock parts independently and reveals the seconds control when enabled", async () => {
+    const user = await openSettings();
+    await user.click(screen.getByRole("button", { name: "Clock" }));
+    const hour = await screen.findByRole("slider", { name: /^Hour size/ });
+    await act(async () => {
+      fireEvent.change(hour, {
+        target: { value: "140" },
+      });
+    });
+    await act(async () => {
+      fireEvent.change(screen.getByRole("slider", { name: /^Month size/ }), {
+        target: { value: "80" },
+      });
+    });
+    const sizeOf = (part: string) =>
+      document.querySelector<HTMLElement>(`[data-clock-part="${part}"]`)?.style
+        .fontSize;
+    expect(sizeOf("hour")).toBe("140%");
+    expect(sizeOf("minute")).toBe("100%");
+    expect(sizeOf("month")).toBe("80%");
+    expect(screen.queryByRole("slider", { name: /^Second size/ })).toBeNull();
+    await user.click(screen.getByRole("checkbox", { name: "Show seconds" }));
+    expect(
+      screen.getByRole("slider", { name: /^Second size/ }),
+    ).toBeInTheDocument();
   });
 
   it("removes a widget after confirmation", async () => {

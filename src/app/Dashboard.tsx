@@ -1,4 +1,3 @@
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 
 import { appearanceVars } from "@/core/appearance/appearance";
@@ -56,10 +55,6 @@ function WidgetSlot({
     0,
     available.findIndex(({ instance }) => instance.id === activeId),
   );
-  const select = (direction: -1 | 1) => {
-    const next = (current + direction + available.length) % available.length;
-    setActiveId(available[next]!.instance.id);
-  };
 
   return (
     <section
@@ -82,28 +77,15 @@ function WidgetSlot({
           role="group"
           aria-label="Widget navigation"
         >
-          <button
-            type="button"
-            aria-label="Previous widget"
-            title="Previous widget"
-            onClick={() => select(-1)}
-          >
-            <ChevronLeft size={16} aria-hidden />
-          </button>
-          <span className="slot__selection" role="status">
-            {available[current]!.definition.name}
-            <span className="visually-hidden">
-              , {current + 1} of {available.length}
-            </span>
-          </span>
-          <button
-            type="button"
-            aria-label="Next widget"
-            title="Next widget"
-            onClick={() => select(1)}
-          >
-            <ChevronRight size={16} aria-hidden />
-          </button>
+          {available.map(({ instance, definition }, index) => (
+            <button
+              key={instance.id}
+              type="button"
+              aria-label={`Show ${definition.name} (${index + 1} of ${available.length})`}
+              aria-pressed={index === current}
+              onClick={() => setActiveId(instance.id)}
+            />
+          ))}
         </div>
       )}
     </section>
