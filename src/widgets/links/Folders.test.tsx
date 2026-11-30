@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 
 import Links from "./Links";
 import type { LinksData } from "./model";
@@ -85,5 +86,72 @@ describe("Quick Links folders", () => {
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     await user.click(tile);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("edits a nested link in place and requires confirmation to delete it", async () => {
+    const user = userEvent.setup();
+    const { prototype } = HTMLDialogElement;
+    // jsdom does not implement the native modal APIs.
+    Object.defineProperties(prototype, {
+      showModal: {
+        configurable: true,
+        value(this: HTMLDialogElement) {
+          this.open = true;
+        },
+      },
+      close: {
+        configurable: true,
+        value(this: HTMLDialogElement) {
+          this.open = false;
+          this.dispatchEvent(new Event("close"));
+        },
+      },
+    });
+
+    function Widget() {
+      const [links, setLinks] = useState(data);
+      return <Links instance={instance} data={links} setData={setLinks} />;
+    }
+
+    try {
+      render(<Widget />);
+      await user.click(screen.getByRole("button", { name: /Work folder/ }));
+      const folder = within(screen.getByRole("dialog", { name: "Work" }));
+      await user.click(folder.getByRole("button", { name: "Edit Bravo" }));
+
+      const editor = within(screen.getByRole("dialog", { name: "Edit Bravo" }));
+      const address = editor.getByLabelText("Address");
+      const name = editor.getByLabelText("Name (optional)");
+      await user.clear(address);
+      await user.click(editor.getByRole("button", { name: "Save" }));
+      expect(address).toHaveAttribute("aria-invalid", "true");
+      await user.type(address, "updated.test");
+      await user.clear(name);
+      await user.type(name, "Updated");
+      await user.click(editor.getByRole("radio", { name: "No icon" }));
+      await user.click(editor.getByRole("button", { name: "Save" }));
+      expect(folder.getByRole("link", { name: "Updated" })).toHaveAttribute(
+        "href",
+        "https://updated.test/",
+      );
+
+      await user.click(folder.getByRole("button", { name: "Delete Updated" }));
+      expect(folder.getByRole("link", { name: "Updated" })).toBeInTheDocument();
+      await user.click(
+        folder.getByRole("button", { name: "Confirm deleting Updated" }),
+      );
+      expect(folder.queryByRole("link", { name: "Updated" })).toBeNull();
+    } finally {
+      Reflect.deleteProperty(prototype, "showModal");
+      Reflect.deleteProperty(prototype, "close");
+    }
+  });
+
+  it("hides tile actions on a locked page", async () => {
+    const user = userEvent.setup();
+    render(<Links instance={instance} data={data} setData={() => {}} locked />);
+    expect(screen.queryByRole("button", { name: "Edit Alpha" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: /Work folder/ }));
+    expect(screen.queryByRole("button", { name: "Delete Bravo" })).toBeNull();
   });
 });

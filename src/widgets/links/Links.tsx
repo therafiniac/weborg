@@ -5,12 +5,13 @@ import type { WidgetProps } from "@/core/widgets/types";
 import AddLinkPopover from "./AddLinkPopover";
 import AddLinkTile from "./AddLinkTile";
 import FolderPopup from "./FolderPopup";
-import { addItem } from "./items";
+import { addItem, removeItem, updateItem } from "./items";
 import { DraggableTile, TileDnd } from "./TileDnd";
 import FolderTile from "./FolderTile";
 import LinksTabs from "./LinksTabs";
 import LinkTile from "./LinkTile";
 import type { Folder, Link, LinksData } from "./model";
+import TileActions, { type TileChanges } from "./TileActions";
 import { resolveStyle, styleClasses, styleVars } from "./style";
 import { normalizeUrl } from "./url";
 import { useNumberShortcuts } from "./useNumberShortcuts";
@@ -28,7 +29,7 @@ export default function Links({
   setData,
   locked = false,
 }: WidgetProps<LinksData>) {
-  // Locked pages offer no adding or dragging
+  // Locked pages offer no adding, dragging or tile actions
   const canAdd = data.showAddTile && !locked;
   const style = resolveStyle(data.style);
   // The open folder and the tile it is attached to
@@ -43,6 +44,20 @@ export default function Links({
   const addTileRef = useRef<HTMLButtonElement>(null);
   const addLink = (link: Link, folderId: string | null) =>
     setData({ ...data, items: addItem(data.items, link, folderId) });
+  const changes: TileChanges | undefined = locked
+    ? undefined
+    : {
+        update: (id, patch) =>
+          setData({ ...data, items: updateItem(data.items, id, patch) }),
+        remove: (id) => {
+          if (openFolderId === id) setOpen(null);
+          setData({
+            ...data,
+            items: removeItem(data.items, id),
+            activeTab: data.activeTab === id ? null : data.activeTab,
+          });
+        },
+      };
 
   const showFolder = (id: string) =>
     setOpen({ id, anchor: folderRefs.current.get(id) ?? null });
@@ -86,6 +101,7 @@ export default function Links({
       >
         <LinksTabs
           canAdd={canAdd}
+          changes={changes}
           data={data}
           setData={setData}
           className={classes}
@@ -153,6 +169,7 @@ export default function Links({
                     }
                   />
                 )}
+                {changes && <TileActions item={item} changes={changes} />}
               </DraggableTile>
             );
           })}
@@ -194,6 +211,7 @@ export default function Links({
           favicons={data.favicons}
           shortcuts={data.shortcuts}
           showAddTile={canAdd}
+          changes={changes}
           onAddLink={(link) => addLink(link, openFolder.id)}
           onClose={closeFolder}
         />
