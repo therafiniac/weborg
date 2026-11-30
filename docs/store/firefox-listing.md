@@ -26,12 +26,14 @@ Copy for the AMO submission form. Keep in sync with the README.
 > up without writing code.
 >
 > • Widgets you place anywhere: clock, greeting, search, quick links,
-> notes, text and Todoist
+> notes, text, Todoist and Habitica
+> • Stack widgets or switch between them with a carousel at any position
 > • Quick links as tiles or plain links, with folders, tabs, drag to
 > reorder and number keys 1–9
-> • Todoist: see, add, edit, complete and delete tasks, with Todoist's
+> • Todoist: sign in to see, add, edit, complete and delete tasks, with Todoist's
 > views (Inbox, Today, Next 7 days, Upcoming, projects, labels) and Quick
 > Add syntax
+> • Habitica: check off Dailies and To-Dos and score Habits
 > • Light, dark or system theme, with a one-click switch
 > • Dynamic backgrounds that change with the theme, plus colours, gradients
 > or your own images (one per theme if you like)
@@ -40,10 +42,10 @@ Copy for the AMO submission form. Keep in sync with the README.
 > • Fonts, sizes, colours and spacing, globally or per widget
 > • Backup and restore your settings
 >
-> Privacy: everything stays in your browser. No accounts, no analytics.
+> Privacy: Weborg has no account system or analytics.
 > Weborg only contacts another site for features you turn on: your search
 > engine when you search, website icons (optional, off by default) and
-> Todoist after you connect it.
+> Todoist or Habitica when you connect the corresponding widget.
 >
 > Open source (MIT): https://github.com/therafiniac/weborg
 
@@ -66,7 +68,7 @@ Copy for the AMO submission form. Keep in sync with the README.
 >
 > Your settings, notes, links and images are stored only in your browser.
 > Settings may sync between your own browsers through Firefox Sync if you
-> use it; images, passwords and the Todoist token never sync.
+> use it; images, passwords and the Todoist and Habitica credentials never sync.
 >
 > Weborg sends data to other services only for features you choose:
 >
@@ -74,9 +76,11 @@ Copy for the AMO submission form. Keep in sync with the README.
 >   search.
 > - Website icons (off by default): each quick link's domain is sent to
 >   icons.duckduckgo.com to fetch its icon.
-> - Todoist (only after you connect it): your Todoist API token and task
->   data are exchanged with api.todoist.com to show and change your tasks.
->   Todoist's own privacy policy applies to that data.
+> - Todoist: sign-in opens app.todoist.com. Authorization, tokens and
+>   task data are exchanged with api.todoist.com after you choose to connect.
+>   You can also connect with a personal API token.
+> - Habitica: after you choose to connect, your User ID, API token and
+>   task actions are sent to habitica.com.
 >
 > Optional passwords are stored only as salted one-way hashes on your
 > device. Removing the extension deletes all of its data.
@@ -99,11 +103,12 @@ Copy for the AMO submission form. Keep in sync with the README.
 > - `chrome_settings_overrides.homepage` offers the bundled new tab page as
 >   the homepage; Firefox asks the user once and it can be undone in
 >   Settings → Home.
-> - api.todoist.com is an optional host permission, requested together
->   with the optional `authenticationInfo` data-collection consent only
->   when the user connects the Todoist widget (Settings → Widgets →
->   Todoist). Testing it needs a Todoist account and its API token
->   (Todoist → Settings → Integrations → Developer); everything else works
->   without one.
+> - `identity` opens Todoist's authorization page when the user clicks
+>   **Connect Todoist**. They can sign in and grant access or use a
+>   personal API token through the secondary option.
+> - Access to api.todoist.com and habitica.com is optional. The applicable
+>   host permission and `authenticationInfo` consent are requested when
+>   the user connects each widget. Habitica requires the test account's
+>   User ID and API token from its settings.
 > - Optional passwords use PBKDF2-SHA256 (600,000 iterations) via Web
 >   Crypto, stored locally.

@@ -1,0 +1,108 @@
+.position-layout {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.position-layout__master,
+.position-layout__position {
+  border: 1px solid var(--color-border);
+  border-radius: 0.65rem;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.position-layout__master {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.position-layout__switch {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  width: 2rem;
+  height: 1.15rem;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--color-border);
+}
+
+.position-layout__switch::after {
+  content: "";
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
+  background: var(--color-surface);
+}
+
+.position-layout__master[aria-pressed="true"] .position-layout__switch {
+  justify-content: flex-end;
+  background: var(--color-accent);
+}
+
+.position-layout__master[aria-pressed="mixed"] .position-layout__switch {
+  justify-content: center;
+}
+
+.position-layout__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.position-layout__position {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0.65rem;
+}
+
+.position-layout__position[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 9%, var(--color-bg));
+}
+
+.position-layout__position:hover:not(:disabled),
+.position-layout__master:hover:not(:disabled) {
+  border-color: var(--color-accent);
+}
+
+.position-layout button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.position-layout__name {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.position-layout__mode {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.15rem 0.3rem;
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}
+
+.position-layout__position[aria-pressed="true"] .position-layout__mode {
+  color: var(--color-accent);
+}
+
+.position-layout__count {
+  font-variant-numeric: tabular-nums;
+}
+
+.position-layout .hint {
+  margin: 0;
+}

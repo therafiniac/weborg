@@ -5,6 +5,7 @@ import { useId, type ReactNode } from "react";
 interface Option<T extends string> {
   value: T;
   label: string;
+  disabled?: boolean;
 }
 
 export function SelectField<T extends string>({
@@ -28,7 +29,11 @@ export function SelectField<T extends string>({
         onChange={(event) => onChange(event.target.value as T)}
       >
         {options.map((option) => (
-          <option key={option.value} value={option.value}>
+          <option
+            key={option.value}
+            value={option.value}
+            disabled={option.disabled}
+          >
             {option.label}
           </option>
         ))}

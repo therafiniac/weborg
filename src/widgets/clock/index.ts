@@ -3,6 +3,7 @@ import { defineWidget } from "@/core/widgets/types";
 
 import Clock from "./Clock";
 import ClockSettings from "./ClockSettings";
+import type { ClockPartSizes } from "./sizes";
 
 export interface ClockData {
   hourCycle: HourCycle;
@@ -10,6 +11,7 @@ export interface ClockData {
   showDate: boolean;
   /** IANA zone, "" = this device's zone. */
   timeZone: string;
+  partSizes: ClockPartSizes;
 }
 
 export const clockWidget = defineWidget<ClockData>({
@@ -21,6 +23,7 @@ export const clockWidget = defineWidget<ClockData>({
     showSeconds: false,
     showDate: true,
     timeZone: "",
+    partSizes: {},
   },
   dataVersion: 1,
   Component: Clock,

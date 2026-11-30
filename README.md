@@ -4,25 +4,29 @@ A calm, customisable new tab page for Chrome and Firefox. Arrange widgets,
 pick a background that follows your light or dark theme, and keep your
 links and tasks one keypress away, all without writing a line of code.
 
-Free and open source. No accounts, no analytics, no tracking.
+Free and open source. No Weborg account, analytics, or tracking.
 
 <a href="https://ko-fi.com/Q3C02B5R99" target="_blank"><img height="36" src="https://storage.ko-fi.com/cdn/kofi6.png?v=6" alt="Buy Me a Coffee at ko-fi.com" /></a>
 
 [![MIT licence](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
-> **Status:** v0.2.5, an early public release. Install it locally from
-> the [latest release](https://github.com/therafiniac/weborg/releases/latest).
-> Chrome Web Store and Firefox Add-ons listings are coming soon.
+> **Status:** v0.2.6. Install Weborg from [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/weborg/)
+> or get a browser package from the [latest GitHub release](https://github.com/therafiniac/weborg/releases/latest).
 
 ## Features
 
 - **Widgets you place anywhere:** clock, greeting, search, quick links,
-  notes, text and Todoist, in nine screen positions.
+  notes, text, Todoist and Habitica, in nine screen positions.
+- **Position layouts:** stack widgets or show them one at a time with a
+  carousel of up to five widgets. Enable a carousel for any position or all
+  nine under **Settings → Widgets → Position layout**.
 - **Quick links:** tiles or plain links, folders, tabs, website icons
   (optional), drag to reorder, and number keys to open links (1–9).
-- **Todoist:** see, add, edit, complete and delete tasks; Todoist's own
+- **Todoist:** sign in to connect and see, add, edit, complete and delete tasks; Todoist's own
   views (Inbox, Today, Next 7 days, Upcoming, projects, labels, filters);
   Quick Add syntax with live highlighting (`tomorrow 5pm #Work @call p1`).
+- **Habitica:** connect with your Habitica User ID and API token, then
+  complete Dailies and To-Dos or score Habits.
 - **Light, dark or system theme**, with a one-click switch in the corner.
 - **Backgrounds:** dynamic presets that change with the theme, colours,
   gradients, or your own image (optionally a different one per theme).
@@ -38,14 +42,11 @@ Free and open source. No accounts, no analytics, no tracking.
 
 ## Install
 
-| Where            | Status                                                                             |
-| ---------------- | ---------------------------------------------------------------------------------- |
-| GitHub (local)   | Available: [latest release](https://github.com/therafiniac/weborg/releases/latest) |
-| Chrome Web Store | Coming soon                                                                        |
-| Firefox Add-ons  | Coming soon                                                                        |
-
-Until the store listings are live, install Weborg from GitHub. It takes
-about a minute.
+| Where            | Status                                                                                 |
+| ---------------- | -------------------------------------------------------------------------------------- |
+| GitHub (local)   | Available: [latest release](https://github.com/therafiniac/weborg/releases/latest)     |
+| Chrome Web Store | Coming soon                                                                            |
+| Firefox Add-ons  | Available on [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/weborg/) |
 
 ### Chrome, Brave, Edge, Opera, Vivaldi and other Chromium browsers
 
@@ -71,8 +72,8 @@ the extensions page. Keeping the same folder keeps your settings.
 
 ### Firefox (140 or newer)
 
-Firefox installs only signed add-ons permanently, and the signed listing
-is coming soon. Until then you can try Weborg for one session:
+Install [Weborg from Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/weborg/)
+for a signed copy with automatic updates. To test a GitHub build for one session:
 
 1. Download `weborg-<version>-firefox.zip` from the
    [latest release](https://github.com/therafiniac/weborg/releases/latest).
@@ -90,7 +91,7 @@ change it back any time in **Settings → Home**.
 
 Before updating or moving browsers, open **Settings → Backup → Export**
 to save your settings to a file. **Import** restores them in any browser.
-Background images, passwords and the Todoist token are not in backups.
+Background images, passwords and account credentials are not in backups.
 
 ## Privacy
 
@@ -98,13 +99,14 @@ Everything you set up stays in your browser. Weborg has no servers and
 collects nothing. It only talks to other sites when a feature you turn on
 needs to:
 
-| Feature             | Request                                 | What is sent         |
-| ------------------- | --------------------------------------- | -------------------- |
-| Quick link icons    | `icons.duckduckgo.com` (off by default) | Each link's domain   |
-| Search              | Your chosen search engine, on submit    | Your search          |
-| Todoist (connected) | `api.todoist.com`                       | Your token and tasks |
+| Feature              | Request                                                            | What is sent                        |
+| -------------------- | ------------------------------------------------------------------ | ----------------------------------- |
+| Quick link icons     | `icons.duckduckgo.com` (off by default)                            | Each link's domain                  |
+| Search               | Your chosen search engine, on submit                               | Your search                         |
+| Todoist              | `app.todoist.com` during sign-in, `api.todoist.com` once connected | Authorization, tokens and task data |
+| Habitica (connected) | `habitica.com`                                                     | User ID, API token and task actions |
 
-- The Todoist token and any passwords stay on this device: never synced
+- Account credentials and any passwords stay on this device: never synced
   and never included in backups. Passwords are stored only as salted
   hashes.
 - Passwords keep out people glancing at your screen, not someone with
@@ -112,14 +114,21 @@ needs to:
 
 ### Permissions
 
-| Permission                   | Why                                            |
-| ---------------------------- | ---------------------------------------------- |
-| `storage`                    | Save your settings                             |
-| `api.todoist.com` (optional) | Asked only when you connect the Todoist widget |
+| Permission                   | Why                                             |
+| ---------------------------- | ----------------------------------------------- |
+| `storage`                    | Save your settings                              |
+| `identity`                   | Open Todoist's sign-in flow on request          |
+| `api.todoist.com` (optional) | Asked only when you connect the Todoist widget  |
+| `habitica.com` (optional)    | Asked only when you connect the Habitica widget |
 
 ## Development
 
 Requires Node.js 20 or newer.
+
+Official builds include Weborg's public Habitica maintainer ID for the
+`X-Client` header. If you distribute a fork, set
+`WXT_HABITICA_CREATOR_ID` to your integration maintainer's Habitica User
+ID before building.
 
 ```sh
 npm install
@@ -138,7 +147,7 @@ Built with [WXT](https://wxt.dev), React, TypeScript and Vitest. See
 
 ### Rebuilding the Firefox Add-on
 
-The v0.2.5 archives were built on Fedora Linux 45 (x86_64) with Node.js
+The v0.2.6 archives were built on Fedora Linux 45 (x86_64) with Node.js
 24.20.0 and npm 11.19.0. From the extracted source archive, run `npm ci`
 and `npm run zip:firefox` to generate the add-on in `.output/`.
 

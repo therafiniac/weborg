@@ -4,6 +4,8 @@ import { fakeBrowser } from "wxt/testing/fake-browser";
 
 import { todoistWidget } from ".";
 import * as api from "./api";
+import * as oauth from "./oauth";
+import { sessionItem } from "./connection";
 import {
   hashPassword,
   securityItem,
@@ -856,14 +858,50 @@ describe("Todoist settings", () => {
       <TodoistSettings instance={instance} data={data} setData={vi.fn()} />,
     );
 
+  it("offers sign-in first and saves the account without a personal API token", async () => {
+    fetchMock.mockImplementation(async () => results());
+    const account = { id: "account", canWrite: true, canDelete: true };
+    const session = {
+      id: account.id,
+      clientId: "registered-client",
+      accessToken: "oauth-access",
+      refreshToken: "oauth-refresh",
+      expiresAt: Date.now() + 3600_000,
+    };
+    const signIn = vi
+      .spyOn(oauth, "signInToTodoist")
+      .mockResolvedValue({ account, session });
+    try {
+      renderSettings();
+      const connect = await screen.findByRole("button", {
+        name: "Connect Todoist",
+      });
+      expect(
+        screen.getByText("Use an API token instead").closest("details"),
+      ).not.toHaveAttribute("open");
+      await userEvent.click(connect);
+      expect(
+        await screen.findByText("Connected to Todoist."),
+      ).toBeInTheDocument();
+      expect(signIn).toHaveBeenCalledOnce();
+      expect(await tokenItem.getValue()).toEqual(account);
+      expect(await sessionItem.getValue()).toEqual(session);
+    } finally {
+      signIn.mockRestore();
+    }
+  });
+
   it("saves the token once Todoist accepts it", async () => {
     fetchMock.mockResolvedValue(results());
     renderSettings();
+    await userEvent.click(await screen.findByText("Use an API token instead"));
     await userEvent.type(
       await screen.findByLabelText("Todoist API token"),
       " tok ",
     );
-    await userEvent.click(screen.getByRole("button", { name: "Connect" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Connect with API token" }),
+    );
 
     expect(
       await screen.findByText("Connected to Todoist."),
@@ -874,11 +912,14 @@ describe("Todoist settings", () => {
   it("does not save a rejected token", async () => {
     fetchMock.mockResolvedValue(new Response("{}", { status: 401 }));
     renderSettings();
+    await userEvent.click(await screen.findByText("Use an API token instead"));
     await userEvent.type(
       await screen.findByLabelText("Todoist API token"),
       "bad",
     );
-    await userEvent.click(screen.getByRole("button", { name: "Connect" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Connect with API token" }),
+    );
 
     expect(
       await screen.findByText(/That token was not accepted/),
@@ -889,11 +930,14 @@ describe("Todoist settings", () => {
   it("stops when site access is declined", async () => {
     vi.mocked(api.requestHostAccess).mockResolvedValue(false);
     renderSettings();
+    await userEvent.click(await screen.findByText("Use an API token instead"));
     await userEvent.type(
       await screen.findByLabelText("Todoist API token"),
       "tok",
     );
-    await userEvent.click(screen.getByRole("button", { name: "Connect" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Connect with API token" }),
+    );
 
     expect(await screen.findByText(/needs permission/)).toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();

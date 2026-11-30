@@ -19,9 +19,11 @@ export default defineConfig({
     name: "Weborg",
     description:
       "A simple, feature-rich new tab page you can customise without code.",
-    permissions: ["storage"],
-    // Asked for only when someone connects the Todoist widget
-    optional_host_permissions: ["https://api.todoist.com/*"],
+    permissions: ["storage", "identity"],
+    optional_host_permissions: [
+      "https://api.todoist.com/*",
+      "https://habitica.com/*",
+    ],
     ...(browser === "firefox" && {
       // Offer Weborg as the homepage too. Firefox asks the user once
       // ("Keep Changes" / "Restore Settings") and remembers the answer;
@@ -34,9 +36,7 @@ export default defineConfig({
           id: "weborg@therafiniac.dev",
           // data_collection_permissions needs Firefox 140+ (also the current ESR)
           strict_min_version: "140.0",
-          // Nothing is sent by default. Connecting the Todoist widget sends
-          // the user's API token to Todoist, so it is asked for at that point
-          // (keep in sync with TODOIST_DATA_COLLECTION)
+          // Credentials go to their service only when the user connects it.
           data_collection_permissions: {
             required: ["none"],
             optional: ["authenticationInfo"],

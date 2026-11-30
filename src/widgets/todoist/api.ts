@@ -1,8 +1,15 @@
-import { browser } from "wxt/browser";
-
 import { isRecord } from "@/core/storage/guards";
+import {
+  hasIntegrationAccess,
+  requestIntegrationAccess,
+} from "@/core/widgets/integrationAccess";
 
+import type { TodoistConnection } from "./connection";
+import { TodoistError } from "./errors";
+import { getAccessToken } from "./oauth";
 import type { ViewQuery } from "./views";
+
+export { TodoistError } from "./errors";
 
 /** Todoist API v1: https://developer.todoist.com/api/v1/ */
 const BASE_URL = "https://api.todoist.com/api/v1";
@@ -29,54 +36,30 @@ export interface TodoistTask {
   labels?: string[];
 }
 
-export type TodoistErrorKind = "auth" | "network" | "rate" | "server";
-
-export class TodoistError extends Error {
-  constructor(
-    readonly kind: TodoistErrorKind,
-    message: string,
-  ) {
-    super(message);
-  }
-}
-
 export const taskUrl = (id: string) =>
   `https://app.todoist.com/app/task/${encodeURIComponent(id)}`;
 
-/**
- * Firefox's built-in data consent (Firefox 140+): the token is sent to
- * Todoist, so it is declared as optional data collection in the manifest
- * and requested together with site access. Chrome has no such key.
- */
-export const TODOIST_DATA_COLLECTION = ["authenticationInfo"];
-
-type AccessRequest = Parameters<typeof browser.permissions.request>[0] & {
-  data_collection?: string[];
-};
-
-const accessRequest = (): AccessRequest => ({
-  origins: [TODOIST_ORIGIN],
-  ...(import.meta.env.FIREFOX && { data_collection: TODOIST_DATA_COLLECTION }),
-});
-
-export async function hasHostAccess(): Promise<boolean> {
-  return browser.permissions.contains(accessRequest());
+export function hasHostAccess(): Promise<boolean> {
+  return hasIntegrationAccess(TODOIST_ORIGIN);
 }
 
 /** Must run inside a click handler, before any other await. */
-export async function requestHostAccess(): Promise<boolean> {
-  return browser.permissions.request(accessRequest());
+export function requestHostAccess(): Promise<boolean> {
+  return requestIntegrationAccess(TODOIST_ORIGIN);
 }
 
 async function request(
-  token: string,
+  connection: TodoistConnection,
   path: string,
   init: RequestInit = {},
 ): Promise<unknown> {
+  const oauth = typeof connection !== "string";
+  const token = oauth ? await getAccessToken(connection.id) : connection;
   let response: Response;
   try {
     response = await fetch(`${BASE_URL}${path}`, {
       ...init,
+      redirect: "error",
       headers: {
         Authorization: `Bearer ${token}`,
         ...(init.body ? { "Content-Type": "application/json" } : {}),
@@ -87,7 +70,12 @@ async function request(
   }
 
   if (response.status === 401 || response.status === 403)
-    throw new TodoistError("auth", "Todoist rejected the API token.");
+    throw new TodoistError(
+      "auth",
+      oauth
+        ? "Todoist denied access. Reconnect in settings to check the permissions."
+        : "Todoist rejected the API token.",
+    );
   if (response.status === 429)
     throw new TodoistError("rate", "Too many requests. Try again shortly.");
   if (!response.ok)
@@ -147,7 +135,7 @@ export function sortTasks(tasks: TodoistTask[]): TodoistTask[] {
 }
 
 export async function fetchTasks(
-  token: string,
+  token: TodoistConnection,
   query: ViewQuery,
 ): Promise<TodoistTask[]> {
   const params = new URLSearchParams({ limit: String(FETCH_LIMIT) });
@@ -160,7 +148,10 @@ export async function fetchTasks(
   return sortTasks(parseTasks(await request(token, `${path}?${params}`)));
 }
 
-export async function closeTask(token: string, id: string): Promise<void> {
+export async function closeTask(
+  token: TodoistConnection,
+  id: string,
+): Promise<void> {
   await request(token, `/tasks/${encodeURIComponent(id)}/close`, {
     method: "POST",
   });
@@ -168,7 +159,7 @@ export async function closeTask(token: string, id: string): Promise<void> {
 
 /** Todoist's own natural-language parser: dates, #project, @label, p1… */
 export async function quickAdd(
-  token: string,
+  token: TodoistConnection,
   text: string,
 ): Promise<{ task: TodoistTask; projectId: string | null }> {
   const value = await request(token, "/tasks/quick", {
@@ -214,7 +205,7 @@ function dueFields(due: DueChange): Record<string, string> {
 }
 
 export async function updateTask(
-  token: string,
+  token: TodoistConnection,
   id: string,
   changes: TaskChanges,
 ): Promise<TodoistTask> {
@@ -250,7 +241,7 @@ export interface NewTask {
 
 /** Structured create, for the full form; the add box uses quickAdd. */
 export async function createTask(
-  token: string,
+  token: TodoistConnection,
   fields: NewTask,
 ): Promise<TodoistTask> {
   const body = {
@@ -273,7 +264,10 @@ export async function createTask(
   return task;
 }
 
-export async function deleteTask(token: string, id: string): Promise<void> {
+export async function deleteTask(
+  token: TodoistConnection,
+  id: string,
+): Promise<void> {
   await request(token, `/tasks/${encodeURIComponent(id)}`, {
     method: "DELETE",
   });
@@ -281,7 +275,7 @@ export async function deleteTask(token: string, id: string): Promise<void> {
 
 /** The update endpoint cannot change projects; this one does. */
 export async function moveTask(
-  token: string,
+  token: TodoistConnection,
   id: string,
   projectId: string,
 ): Promise<TodoistTask> {
@@ -302,7 +296,9 @@ export interface TodoistProject {
   isInbox?: boolean;
 }
 
-export async function fetchProjects(token: string): Promise<TodoistProject[]> {
+export async function fetchProjects(
+  token: TodoistConnection,
+): Promise<TodoistProject[]> {
   const value = await request(token, "/projects?limit=200");
   if (!isRecord(value) || !Array.isArray(value.results)) return [];
   return value.results.flatMap((project: unknown) =>
@@ -320,7 +316,7 @@ export async function fetchProjects(token: string): Promise<TodoistProject[]> {
   );
 }
 
-export async function fetchLabels(token: string): Promise<string[]> {
+export async function fetchLabels(token: TodoistConnection): Promise<string[]> {
   const value = await request(token, "/labels?limit=200");
   if (!isRecord(value) || !Array.isArray(value.results)) return [];
   return value.results.flatMap((label: unknown) =>
@@ -328,7 +324,10 @@ export async function fetchLabels(token: string): Promise<string[]> {
   );
 }
 
-export async function createLabel(token: string, name: string): Promise<void> {
+export async function createLabel(
+  token: TodoistConnection,
+  name: string,
+): Promise<void> {
   await request(token, "/labels", {
     method: "POST",
     body: JSON.stringify({ name }),

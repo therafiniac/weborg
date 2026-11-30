@@ -9,8 +9,8 @@ import BackgroundSettings from "@/app/settings/BackgroundSettings";
 import DataSettings from "@/app/settings/DataSettings";
 import PasswordSettings from "@/app/settings/PasswordSettings";
 import SettingsPanel from "@/app/settings/SettingsPanel";
-import WidgetList from "@/app/settings/WidgetList";
 import WidgetSection from "@/app/settings/WidgetSection";
+import WidgetsSettings from "@/app/settings/WidgetsSettings";
 import {
   backgroundItem,
   normalizeBackground,
@@ -139,7 +139,7 @@ export default function App() {
               label: "Widgets",
               icon: LayoutGrid,
               content: (
-                <WidgetList settings={settings} onChange={saveSettings} />
+                <WidgetsSettings settings={settings} onChange={saveSettings} />
               ),
             },
             {
