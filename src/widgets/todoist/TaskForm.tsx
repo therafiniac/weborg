@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 
+import type { TodoistConnection } from "./connection";
 import SegmentedControl from "@/ui/SegmentedControl";
 
 import { Plus } from "lucide-react";
@@ -76,7 +77,7 @@ export default function TaskForm({
   onDelete,
   onError,
 }: {
-  token: string;
+  token: TodoistConnection;
   task?: TodoistTask;
   projects: TodoistProject[];
   labels: string[];

@@ -1,0 +1,87 @@
+.habitica {
+  display: grid;
+  gap: 0.65rem;
+  width: min(340px, 90vw);
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--glass-border);
+  border-radius: 0.75rem;
+  background: var(--glass-bg);
+  color: var(--widget-colour, var(--glass-text));
+  text-align: left;
+  text-shadow: none;
+  backdrop-filter: blur(12px);
+}
+
+.habitica h2 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.habitica__header,
+.habitica__task,
+.habitica__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.habitica__header {
+  justify-content: space-between;
+}
+
+.habitica__action {
+  display: inline-grid;
+  flex: 0 0 auto;
+  width: 1.75rem;
+  height: 1.75rem;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0.45rem;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.habitica__action:hover:not(:disabled) {
+  background: var(--glass-fill-strong);
+}
+
+.habitica__action:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.habitica__message {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.habitica__error {
+  color: var(--on-glass-danger);
+}
+
+.habitica__list {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.habitica__task {
+  min-height: 1.9rem;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.habitica__task > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.habitica__task--done {
+  opacity: 0.65;
+  text-decoration: line-through;
+}

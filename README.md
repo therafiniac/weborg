@@ -20,9 +20,11 @@ Free and open source. No accounts, no analytics, no tracking.
   notes, text and Todoist, in nine screen positions.
 - **Quick links:** tiles or plain links, folders, tabs, website icons
   (optional), drag to reorder, and number keys to open links (1–9).
-- **Todoist:** see, add, edit, complete and delete tasks; Todoist's own
+- **Todoist:** sign in to connect and see, add, edit, complete and delete tasks; Todoist's own
   views (Inbox, Today, Next 7 days, Upcoming, projects, labels, filters);
   Quick Add syntax with live highlighting (`tomorrow 5pm #Work @call p1`).
+- **Habitica:** connect with your Habitica User ID and API token, then
+  complete Dailies and To-Dos or score Habits.
 - **Light, dark or system theme**, with a one-click switch in the corner.
 - **Backgrounds:** dynamic presets that change with the theme, colours,
   gradients, or your own image (optionally a different one per theme).
@@ -90,7 +92,7 @@ change it back any time in **Settings → Home**.
 
 Before updating or moving browsers, open **Settings → Backup → Export**
 to save your settings to a file. **Import** restores them in any browser.
-Background images, passwords and the Todoist token are not in backups.
+Background images, passwords and account credentials are not in backups.
 
 ## Privacy
 
@@ -98,13 +100,14 @@ Everything you set up stays in your browser. Weborg has no servers and
 collects nothing. It only talks to other sites when a feature you turn on
 needs to:
 
-| Feature             | Request                                 | What is sent         |
-| ------------------- | --------------------------------------- | -------------------- |
-| Quick link icons    | `icons.duckduckgo.com` (off by default) | Each link's domain   |
-| Search              | Your chosen search engine, on submit    | Your search          |
-| Todoist (connected) | `api.todoist.com`                       | Your token and tasks |
+| Feature              | Request                                                            | What is sent                        |
+| -------------------- | ------------------------------------------------------------------ | ----------------------------------- |
+| Quick link icons     | `icons.duckduckgo.com` (off by default)                            | Each link's domain                  |
+| Search               | Your chosen search engine, on submit                               | Your search                         |
+| Todoist              | `app.todoist.com` during sign-in, `api.todoist.com` once connected | Authorization, tokens and task data |
+| Habitica (connected) | `habitica.com`                                                     | User ID, API token and task actions |
 
-- The Todoist token and any passwords stay on this device: never synced
+- Account credentials and any passwords stay on this device: never synced
   and never included in backups. Passwords are stored only as salted
   hashes.
 - Passwords keep out people glancing at your screen, not someone with
@@ -112,14 +115,20 @@ needs to:
 
 ### Permissions
 
-| Permission                   | Why                                            |
-| ---------------------------- | ---------------------------------------------- |
-| `storage`                    | Save your settings                             |
-| `api.todoist.com` (optional) | Asked only when you connect the Todoist widget |
+| Permission                   | Why                                             |
+| ---------------------------- | ----------------------------------------------- |
+| `storage`                    | Save your settings                              |
+| `identity`                   | Open Todoist's sign-in flow on request          |
+| `api.todoist.com` (optional) | Asked only when you connect the Todoist widget  |
+| `habitica.com` (optional)    | Asked only when you connect the Habitica widget |
 
 ## Development
 
 Requires Node.js 20 or newer.
+
+For Habitica-enabled builds, set `WXT_HABITICA_CREATOR_ID` to the public
+Habitica User ID of the integration maintainer before building. This ID
+identifies the client in Habitica's required `X-Client` header.
 
 ```sh
 npm install

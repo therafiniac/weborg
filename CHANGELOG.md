@@ -3,6 +3,13 @@
 All notable changes to Weborg. Versions follow
 [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+- Connect Todoist by signing in and approving access. Personal API tokens
+  remain available in settings.
+- Connect Habitica to check off Dailies and To-Dos or score Habits from
+  the new tab.
+
 ## 0.2.5
 
 ### Added

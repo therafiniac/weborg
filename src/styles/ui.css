@@ -1,5 +1,19 @@
 /* Shared control styles used by the settings UI */
 
+.integration-fallback {
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+}
+
+.integration-fallback summary {
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.integration-fallback form {
+  margin-top: 0.75rem;
+}
+
 .button {
   display: inline-flex;
   align-items: center;
