@@ -23,6 +23,46 @@
   pointer-events: auto;
 }
 
+.slot__navigation {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  gap: 0.3rem;
+  padding: 2px;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: var(--menu-bg);
+  color: var(--glass-text);
+  font-size: 0.8rem;
+  text-shadow: none;
+  box-shadow: var(--shadow-popover);
+}
+
+.slot__navigation button {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.slot__navigation button:hover {
+  background: var(--glass-fill-strong);
+}
+
+.slot__selection {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .slot--top-left,
 .slot--middle-left,
 .slot--bottom-left {

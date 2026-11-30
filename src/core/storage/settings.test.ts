@@ -20,6 +20,7 @@ describe("normalizeSettings()", () => {
     ).toEqual({
       appearance: defaultAppearance,
       ui: { locked: false, widgetsHidden: false },
+      carouselPositions: [],
       widgets: [
         {
           id: "a",
@@ -34,5 +35,19 @@ describe("normalizeSettings()", () => {
 
   it("keeps valid widgets unchanged", () => {
     expect(normalizeSettings(defaultSettings)).toEqual(defaultSettings);
+  });
+
+  it("keeps only supported carousel positions in a restored layout", () => {
+    expect(
+      normalizeSettings({
+        ...defaultSettings,
+        carouselPositions: [
+          "bottom-left",
+          "unknown",
+          "bottom-left",
+          "top-right",
+        ],
+      }).carouselPositions,
+    ).toEqual(["top-right", "bottom-left"]);
   });
 });

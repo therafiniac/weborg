@@ -55,6 +55,53 @@ describe("Widget management", () => {
     ).toBeInTheDocument();
   });
 
+  it("cycles widgets in a position and preserves a hidden search draft", async () => {
+    const user = await openSettings();
+    const search = await screen.findByRole("searchbox");
+    await user.type(search, "draft search");
+    await user.click(screen.getByText("Position layout"));
+    await user.selectOptions(screen.getByLabelText("Show widgets"), "carousel");
+    await waitFor(async () =>
+      expect((await settingsItem.getValue()).carouselPositions).toEqual([
+        "middle-centre",
+      ]),
+    );
+    await user.keyboard("{Escape}");
+
+    const position = screen.getByRole("region", {
+      name: "Widgets: middle centre",
+    });
+    const carousel = within(position);
+    const navigation = within(
+      carousel.getByRole("group", { name: "Widget navigation" }),
+    );
+    expect(navigation.getByRole("status")).toHaveTextContent("Clock");
+    expect(carousel.queryByRole("searchbox")).toBeNull();
+    await user.click(carousel.getByRole("button", { name: "Previous widget" }));
+    expect(navigation.getByRole("status")).toHaveTextContent("Quick Links");
+    await user.click(carousel.getByRole("button", { name: "Previous widget" }));
+    expect(carousel.getByRole("searchbox")).toHaveValue("draft search");
+    await user.click(carousel.getByRole("button", { name: "Next widget" }));
+    expect(carousel.queryByRole("searchbox")).toBeNull();
+  });
+
+  it("shows Habitica credentials inside the widget settings", async () => {
+    const user = await openSettings();
+    const settings = within(screen.getByRole("dialog", { name: "Settings" }));
+    await user.selectOptions(
+      settings.getByLabelText("Widget to add"),
+      "habitica",
+    );
+    await user.click(settings.getByRole("button", { name: "Add widget" }));
+    await user.click(settings.getByRole("button", { name: "Habitica" }));
+
+    expect(await settings.findByLabelText("Habitica User ID")).toBeVisible();
+    expect(settings.getByLabelText("Habitica API token")).toHaveAttribute(
+      "type",
+      "password",
+    );
+  });
+
   it("removes a widget after confirmation", async () => {
     vi.spyOn(window, "confirm").mockReturnValue(true);
     const user = await openSettings();

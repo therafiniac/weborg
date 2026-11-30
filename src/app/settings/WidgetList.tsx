@@ -16,6 +16,7 @@ import {
 } from "@/core/widgets/actions";
 import { removeWidgetData, useWidgetData } from "@/core/widgets/data";
 import type { WidgetDefinition } from "@/core/widgets/types";
+import { SelectField } from "@/ui/fields";
 import { getWidget, widgets } from "@/widgets";
 
 import { useSettingsNav } from "./SettingsPanel";
@@ -44,6 +45,7 @@ export default function WidgetList({ settings, onChange }: Props) {
 
   return (
     <>
+      <PositionLayout settings={settings} onChange={onChange} />
       {sorted.length === 0 && (
         <p className="hint">No widgets yet. Add one below.</p>
       )}
@@ -113,6 +115,46 @@ export default function WidgetList({ settings, onChange }: Props) {
         </button>
       </div>
     </>
+  );
+}
+
+const layoutPositions = POSITIONS.map((position) => ({
+  value: position,
+  label: POSITION_LABELS[position],
+}));
+
+const layouts = [
+  { value: "stack", label: "Stack together" },
+  { value: "carousel", label: "Carousel (one at a time)" },
+] as const;
+
+function PositionLayout({ settings, onChange }: Props) {
+  const [position, setPosition] = useState<Position>("middle-centre");
+  return (
+    <details className="widget-list__layout">
+      <summary>Position layout</summary>
+      <div className="widget-list__layout-fields">
+        <SelectField
+          label="Layout position"
+          options={layoutPositions}
+          value={position}
+          onChange={setPosition}
+        />
+        <SelectField
+          label="Show widgets"
+          options={layouts}
+          value={
+            settings.carouselPositions.includes(position) ? "carousel" : "stack"
+          }
+          onChange={(mode) => {
+            const positions = new Set(settings.carouselPositions);
+            if (mode === "carousel") positions.add(position);
+            else positions.delete(position);
+            onChange({ ...settings, carouselPositions: [...positions] });
+          }}
+        />
+      </div>
+    </details>
   );
 }
 
