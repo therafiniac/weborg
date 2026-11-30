@@ -1,8 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { fakeBrowser } from "wxt/testing/fake-browser";
 
-import { defaultAppearance } from "@/core/appearance/appearance";
-import { settingsItem } from "@/core/storage/settings";
+import { defaultSettings, settingsItem } from "@/core/storage/settings";
 
 import App from "./App";
 
@@ -21,8 +20,7 @@ describe("App", () => {
 
   it("skips unknown widget types without breaking the page", async () => {
     await settingsItem.setValue({
-      appearance: defaultAppearance,
-      ui: { locked: false, widgetsHidden: false },
+      ...defaultSettings,
       widgets: [
         {
           id: "future",

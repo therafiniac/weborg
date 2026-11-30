@@ -19,7 +19,7 @@ export function safeTimeZone(timeZone: string): string | undefined {
   }
 }
 
-export function formatTime(date: Date, format: TimeFormat): string {
+function timeFormatter(format: TimeFormat) {
   return new Intl.DateTimeFormat(format.locale, {
     hour: "numeric",
     minute: "2-digit",
@@ -31,7 +31,24 @@ export function formatTime(date: Date, format: TimeFormat): string {
           ? "h23"
           : undefined,
     timeZone: safeTimeZone(format.timeZone),
-  }).format(date);
+  });
+}
+
+export function formatTime(date: Date, format: TimeFormat): string {
+  return timeFormatter(format).format(date);
+}
+
+export function formatTimeParts(date: Date, format: TimeFormat) {
+  return timeFormatter(format).formatToParts(date);
+}
+
+function dateFormatter(timeZone: string, locale?: string) {
+  return new Intl.DateTimeFormat(locale, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: safeTimeZone(timeZone),
+  });
 }
 
 export function formatDate(
@@ -39,12 +56,11 @@ export function formatDate(
   timeZone: string,
   locale?: string,
 ): string {
-  return new Intl.DateTimeFormat(locale, {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    timeZone: safeTimeZone(timeZone),
-  }).format(date);
+  return dateFormatter(timeZone, locale).format(date);
+}
+
+export function formatDateParts(date: Date, timeZone: string, locale?: string) {
+  return dateFormatter(timeZone, locale).formatToParts(date);
 }
 
 /** Hour (0-23) in the given zone. */

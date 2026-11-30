@@ -7,7 +7,11 @@ import {
   type Appearance,
   type WidgetDisplay,
 } from "@/core/appearance/appearance";
-import { isPosition, type Position } from "@/core/layout/positions";
+import {
+  carouselPositionsFor,
+  isPosition,
+  type Position,
+} from "@/core/layout/positions";
 
 import { isRecord } from "./guards";
 
@@ -37,9 +41,10 @@ export interface Settings {
   appearance: Appearance;
   ui: PageUi;
   widgets: WidgetInstance[];
+  carouselPositions: Position[];
 }
 
-export const SETTINGS_VERSION = 3;
+export const SETTINGS_VERSION = 4;
 
 /**
  * Stored-data migrations, keyed by the version they upgrade to. They only
@@ -57,11 +62,16 @@ export const settingsMigrations: Record<number, (old: unknown) => unknown> = {
     ui: defaultPageUi,
     ...(isRecord(old) ? old : {}),
   }),
+  4: (old) => ({
+    carouselPositions: [],
+    ...(isRecord(old) ? old : {}),
+  }),
 };
 
 export const defaultSettings: Settings = {
   appearance: defaultAppearance,
   ui: defaultPageUi,
+  carouselPositions: [],
   widgets: [
     {
       id: "default-clock",
@@ -107,37 +117,36 @@ export const settingsItem = storage.defineItem<Settings>("sync:settings", {
  */
 export function normalizeSettings(value: unknown): Settings {
   if (!isRecord(value)) return defaultSettings;
-  if (!Array.isArray(value.widgets))
-    return {
-      ...defaultSettings,
-      appearance: normalizeAppearance(value.appearance),
-      ui: normalizeUi(value.ui),
-    };
-
-  const widgets = value.widgets.flatMap((widget, index): WidgetInstance[] => {
-    if (
-      !isRecord(widget) ||
-      typeof widget.id !== "string" ||
-      typeof widget.type !== "string"
-    )
-      return [];
-    return [
-      {
-        id: widget.id,
-        type: widget.type,
-        position: isPosition(widget.position)
-          ? widget.position
-          : "middle-centre",
-        order: typeof widget.order === "number" ? widget.order : index,
-        display: normalizeDisplay(widget.display),
-      },
-    ];
-  });
+  const widgets = Array.isArray(value.widgets)
+    ? value.widgets.flatMap((widget, index): WidgetInstance[] => {
+        if (
+          !isRecord(widget) ||
+          typeof widget.id !== "string" ||
+          typeof widget.type !== "string"
+        )
+          return [];
+        return [
+          {
+            id: widget.id,
+            type: widget.type,
+            position: isPosition(widget.position)
+              ? widget.position
+              : "middle-centre",
+            order: typeof widget.order === "number" ? widget.order : index,
+            display: normalizeDisplay(widget.display),
+          },
+        ];
+      })
+    : defaultSettings.widgets;
 
   return {
     appearance: normalizeAppearance(value.appearance),
     ui: normalizeUi(value.ui),
     widgets,
+    carouselPositions: carouselPositionsFor(
+      widgets,
+      Array.isArray(value.carouselPositions) ? value.carouselPositions : [],
+    ),
   };
 }
 

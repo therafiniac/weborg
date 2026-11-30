@@ -1,8 +1,13 @@
 import { Plus } from "lucide-react";
 import { useState } from "react";
 
+import { POSITION_LABELS } from "@/core/layout/positions";
 import type { Settings, WidgetInstance } from "@/core/storage/settings";
-import { addWidget, sortWidgets } from "@/core/widgets/actions";
+import {
+  addWidget,
+  defaultWidgetPosition,
+  sortWidgets,
+} from "@/core/widgets/actions";
 import { useWidgetData } from "@/core/widgets/data";
 import type { WidgetDefinition } from "@/core/widgets/types";
 import { SelectField } from "@/ui/fields";
@@ -23,6 +28,7 @@ export default function WidgetSection({
     (widget) => widget.type === definition.type,
   );
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const position = defaultWidgetPosition(settings);
   const instance =
     instances.find((widget) => widget.id === selectedId) ?? instances[0];
 
@@ -32,11 +38,25 @@ export default function WidgetSection({
         <p className="hint">
           There is no {definition.name} widget on your page.
         </p>
+        {!position ? (
+          <p className="hint">
+            All carousels are full. Free a spot or switch a position to Stack.
+          </p>
+        ) : (
+          position !== "middle-centre" && (
+            <p className="hint">
+              Centre is full. This widget will start at{" "}
+              {POSITION_LABELS[position].toLowerCase()}.
+            </p>
+          )
+        )}
         <button
           type="button"
           className="button button--primary"
+          disabled={!position}
           onClick={() =>
-            onChange(addWidget(settings, definition.type).settings)
+            position &&
+            onChange(addWidget(settings, definition.type, position).settings)
           }
         >
           <Plus size={16} aria-hidden /> Add {definition.name}

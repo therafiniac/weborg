@@ -11,6 +11,7 @@ export const POSITIONS = [
 ] as const;
 
 export type Position = (typeof POSITIONS)[number];
+export const CAROUSEL_CAPACITY = 5;
 
 export const POSITION_LABELS: Record<Position, string> = {
   "top-left": "Top left",
@@ -26,6 +27,24 @@ export const POSITION_LABELS: Record<Position, string> = {
 
 export const isPosition = (value: unknown): value is Position =>
   typeof value === "string" && (POSITIONS as readonly string[]).includes(value);
+
+export function countWidgetsAt(
+  widgets: readonly { position: Position }[],
+  position: Position,
+) {
+  return widgets.filter((widget) => widget.position === position).length;
+}
+
+export function carouselPositionsFor(
+  widgets: readonly { position: Position }[],
+  selected: readonly unknown[],
+): Position[] {
+  return POSITIONS.filter(
+    (position) =>
+      selected.includes(position) &&
+      countWidgetsAt(widgets, position) <= CAROUSEL_CAPACITY,
+  );
+}
 
 /** Group items by position, keeping each group in `order`. */
 export function groupByPosition<

@@ -1,14 +1,11 @@
 import { ArrowRight, ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
 import { useId, useState } from "react";
 
-import {
-  POSITIONS,
-  POSITION_LABELS,
-  type Position,
-} from "@/core/layout/positions";
+import { POSITION_LABELS, type Position } from "@/core/layout/positions";
 import type { Settings, WidgetInstance } from "@/core/storage/settings";
 import {
   addWidget,
+  defaultWidgetPosition,
   moveWidget,
   removeWidget,
   sortWidgets,
@@ -19,6 +16,7 @@ import type { WidgetDefinition } from "@/core/widgets/types";
 import { getWidget, widgets } from "@/widgets";
 
 import { useSettingsNav } from "./SettingsPanel";
+import WidgetPositionField from "./WidgetPositionField";
 import WidgetStyleSettings from "./WidgetStyleSettings";
 
 import "./WidgetList.css";
@@ -31,6 +29,7 @@ interface Props {
 export default function WidgetList({ settings, onChange }: Props) {
   const addId = useId();
   const [newType, setNewType] = useState(widgets[0]?.type ?? "");
+  const newPosition = defaultWidgetPosition(settings);
   const sorted = sortWidgets(settings.widgets);
 
   const handleRemove = (instance: WidgetInstance, name: string) => {
@@ -56,6 +55,7 @@ export default function WidgetList({ settings, onChange }: Props) {
               {definition ? (
                 <WidgetItem
                   instance={instance}
+                  settings={settings}
                   definition={definition}
                   isFirst={index === 0}
                   isLast={index === sorted.length - 1}
@@ -107,16 +107,33 @@ export default function WidgetList({ settings, onChange }: Props) {
         <button
           type="button"
           className="button button--primary"
-          onClick={() => onChange(addWidget(settings, newType).settings)}
+          disabled={!newPosition}
+          onClick={() =>
+            newPosition &&
+            onChange(addWidget(settings, newType, newPosition).settings)
+          }
         >
           <Plus size={16} aria-hidden /> Add widget
         </button>
       </div>
+      {!newPosition ? (
+        <p className="hint">
+          All carousels are full. Free a spot or switch a position to Stack.
+        </p>
+      ) : (
+        newPosition !== "middle-centre" && (
+          <p className="hint">
+            Centre is full. New widgets start at{" "}
+            {POSITION_LABELS[newPosition].toLowerCase()}.
+          </p>
+        )
+      )}
     </>
   );
 }
 
 interface ItemProps {
+  settings: Settings;
   instance: WidgetInstance;
   definition: WidgetDefinition;
   isFirst: boolean;
@@ -129,6 +146,7 @@ interface ItemProps {
 }
 
 function WidgetItem({
+  settings,
   instance,
   definition,
   isFirst,
@@ -139,7 +157,6 @@ function WidgetItem({
   onDisplay,
   onRemove,
 }: ItemProps) {
-  const positionId = useId();
   const [open, setOpen] = useState(false);
   const bodyId = useId();
 
@@ -185,20 +202,13 @@ function WidgetItem({
 
       {open && (
         <div id={bodyId} className="widget-item__body">
-          <div className="field">
-            <label htmlFor={positionId}>Position</label>
-            <select
-              id={positionId}
-              value={instance.position}
-              onChange={(event) => onPosition(event.target.value as Position)}
-            >
-              {POSITIONS.map((position) => (
-                <option key={position} value={position}>
-                  {POSITION_LABELS[position]}
-                </option>
-              ))}
-            </select>
-          </div>
+          <WidgetPositionField
+            settings={settings}
+            label="Position"
+            value={instance.position}
+            currentPosition={instance.position}
+            onChange={onPosition}
+          />
           {definition.Settings && definition.settingsSection ? (
             <EditInSection definition={definition} />
           ) : (

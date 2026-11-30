@@ -96,6 +96,7 @@ describe("settings v2 migration", () => {
     expect(normalizeSettings(migrated)).toEqual({
       appearance: defaultAppearance,
       ui: { locked: false, widgetsHidden: false },
+      carouselPositions: [],
       widgets: [],
     });
   });

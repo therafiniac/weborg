@@ -23,6 +23,58 @@
   pointer-events: auto;
 }
 
+.slot__navigation {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 2px 3px;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: var(--glass-bg);
+  color: var(--glass-text);
+  text-shadow: none;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.slot__navigation button {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 36px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.slot__navigation button::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  opacity: 0.55;
+}
+
+.slot__navigation button:hover {
+  background: var(--glass-fill-strong);
+}
+
+.slot__navigation button:hover::before {
+  opacity: 0.85;
+}
+
+.slot__navigation button[aria-pressed="true"]::before {
+  width: 15px;
+  background: currentColor;
+  opacity: 1;
+}
+
 .slot--top-left,
 .slot--middle-left,
 .slot--bottom-left {
