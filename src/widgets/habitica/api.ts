@@ -6,7 +6,9 @@ export const HABITICA_SETTINGS_URL =
   "https://habitica.com/user/settings/siteData";
 
 // Habitica requires the tool creator's public User ID in X-Client.
-const creatorId = import.meta.env.WXT_HABITICA_CREATOR_ID?.trim();
+const creatorId =
+  import.meta.env.WXT_HABITICA_CREATOR_ID?.trim() ??
+  "127a37a1-f5fd-429a-b189-86ccffb2b0b9";
 export const habiticaAvailable =
   typeof creatorId === "string" &&
   /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(creatorId);
