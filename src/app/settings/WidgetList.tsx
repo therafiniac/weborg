@@ -30,7 +30,6 @@ export default function WidgetList({ settings, onChange }: Props) {
   const addId = useId();
   const [newType, setNewType] = useState(widgets[0]?.type ?? "");
   const newPosition = defaultWidgetPosition(settings);
-  const goTo = useSettingsNav();
   const sorted = sortWidgets(settings.widgets);
 
   const handleRemove = (instance: WidgetInstance, name: string) => {
@@ -44,13 +43,6 @@ export default function WidgetList({ settings, onChange }: Props) {
 
   return (
     <>
-      <button
-        type="button"
-        className="button widget-list__layout-link"
-        onClick={() => goTo("position-layout")}
-      >
-        Position layout <ArrowRight size={16} aria-hidden />
-      </button>
       {sorted.length === 0 && (
         <p className="hint">No widgets yet. Add one below.</p>
       )}

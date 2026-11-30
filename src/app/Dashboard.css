@@ -27,7 +27,7 @@
   display: flex;
   align-items: center;
   max-width: 100%;
-  padding: 1px 3px;
+  padding: 2px 3px;
   border: 1px solid var(--glass-border);
   border-radius: 999px;
   background: var(--menu-bg);
@@ -40,23 +40,28 @@
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 36px;
+  height: 34px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: 999px;
   background: transparent;
   color: inherit;
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 .slot__navigation button::before {
   content: "";
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border: 1px solid currentColor;
   border-radius: 999px;
   opacity: 0.55;
+}
+
+.slot__navigation button:hover {
+  background: var(--glass-fill-strong);
 }
 
 .slot__navigation button:hover::before {
@@ -64,7 +69,7 @@
 }
 
 .slot__navigation button[aria-pressed="true"]::before {
-  width: 13px;
+  width: 15px;
   background: currentColor;
   opacity: 1;
 }

@@ -67,7 +67,7 @@ describe("Widget management", () => {
     const user = await openSettings();
     const search = await screen.findByRole("searchbox");
     await user.type(search, "draft search");
-    await user.click(screen.getByRole("button", { name: "Position layout" }));
+    await user.click(screen.getByRole("tab", { name: "Position layout" }));
     await user.click(screen.getByRole("button", { name: "Centre carousel" }));
     await waitFor(async () =>
       expect((await settingsItem.getValue()).carouselPositions).toEqual([
@@ -115,7 +115,7 @@ describe("Widget management", () => {
 
   it("toggles carousels together or separately and adds widgets without a position picker", async () => {
     const user = await openSettings();
-    await user.click(screen.getByRole("button", { name: "Position layout" }));
+    await user.click(screen.getByRole("tab", { name: "Position layout" }));
     const all = screen.getByRole("button", {
       name: "Carousel in all positions",
     });
@@ -134,7 +134,7 @@ describe("Widget management", () => {
     await user.click(all);
     expect(all).toHaveAttribute("aria-pressed", "false");
     await user.click(all);
-    await user.click(screen.getByRole("tab", { name: "Widgets" }));
+    await user.click(screen.getByRole("tab", { name: "Your widgets" }));
     const add = screen.getByRole("button", { name: "Add widget" });
     expect(screen.queryByLabelText("Add at position")).toBeNull();
     await user.click(add);

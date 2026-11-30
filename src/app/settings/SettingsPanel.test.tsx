@@ -30,7 +30,6 @@ describe("Settings panel layout", () => {
       "Appearance",
       "Links",
       "Widgets",
-      "Position layout",
       "Password",
       "Backup",
     ]);
@@ -38,10 +37,24 @@ describe("Settings panel layout", () => {
     expect(screen.queryByRole("button", { name: /add widget/i })).toBeNull();
 
     await user.click(screen.getByRole("tab", { name: "Widgets" }));
+    const widgetTabs = within(
+      screen.getByRole("tablist", { name: "Widget settings" }),
+    );
+    expect(
+      widgetTabs.getByRole("tab", { name: "Your widgets" }),
+    ).toHaveAttribute("aria-selected", "true");
     expect(
       screen.getByRole("button", { name: /add widget/i }),
     ).toBeInTheDocument();
     expect(screen.queryByRole("radio", { name: "Gradient" })).toBeNull();
+    widgetTabs.getByRole("tab", { name: "Your widgets" }).focus();
+    await user.keyboard("{ArrowRight}");
+    expect(
+      widgetTabs.getByRole("tab", { name: "Position layout" }),
+    ).toHaveFocus();
+    expect(
+      screen.getByRole("tabpanel", { name: "Position layout" }),
+    ).toBeInTheDocument();
   });
 
   it("moves between sections with arrow keys", async () => {
