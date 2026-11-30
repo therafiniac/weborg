@@ -103,7 +103,6 @@ describe("Quick Links folders", () => {
         configurable: true,
         value(this: HTMLDialogElement) {
           this.open = false;
-          this.dispatchEvent(new Event("close"));
         },
       },
     });
@@ -119,6 +118,13 @@ describe("Quick Links folders", () => {
       const folder = within(screen.getByRole("dialog", { name: "Work" }));
       await user.click(folder.getByRole("button", { name: "Edit Bravo" }));
 
+      const draft = within(screen.getByRole("dialog", { name: "Edit Bravo" }));
+      await user.type(draft.getByLabelText("Name (optional)"), " draft");
+      await user.click(draft.getByRole("button", { name: "Cancel" }));
+      expect(screen.queryByRole("dialog", { name: "Edit Bravo" })).toBeNull();
+      expect(folder.getByRole("link", { name: "Bravo" })).toBeInTheDocument();
+      await user.click(folder.getByRole("button", { name: "Edit Bravo" }));
+
       const editor = within(screen.getByRole("dialog", { name: "Edit Bravo" }));
       const address = editor.getByLabelText("Address");
       const name = editor.getByLabelText("Name (optional)");
@@ -130,15 +136,25 @@ describe("Quick Links folders", () => {
       await user.type(name, "Updated");
       await user.click(editor.getByRole("radio", { name: "No icon" }));
       await user.click(editor.getByRole("button", { name: "Save" }));
+      expect(screen.queryByRole("dialog", { name: "Edit Bravo" })).toBeNull();
       expect(folder.getByRole("link", { name: "Updated" })).toHaveAttribute(
         "href",
         "https://updated.test/",
       );
 
       await user.click(folder.getByRole("button", { name: "Delete Updated" }));
+      const confirmation = within(
+        screen.getByRole("dialog", { name: "Delete link?" }),
+      );
+      expect(confirmation.getByText("Updated")).toBeInTheDocument();
+      await user.click(confirmation.getByRole("button", { name: "Cancel" }));
       expect(folder.getByRole("link", { name: "Updated" })).toBeInTheDocument();
+      await user.click(folder.getByRole("button", { name: "Delete Updated" }));
       await user.click(
-        folder.getByRole("button", { name: "Confirm deleting Updated" }),
+        within(screen.getByRole("dialog", { name: "Delete link?" })).getByRole(
+          "button",
+          { name: "Delete" },
+        ),
       );
       expect(folder.queryByRole("link", { name: "Updated" })).toBeNull();
     } finally {
