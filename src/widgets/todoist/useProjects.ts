@@ -1,10 +1,11 @@
 import { useEffect } from "react";
 import type { WxtStorageItem } from "wxt/utils/storage";
 
+import type { TodoistConnection } from "./connection";
 import { useStorageItem } from "@/core/storage/useStorageItem";
 
 import { fetchLabels, fetchProjects, type TodoistProject } from "./api";
-import { labelsItem, projectsItem } from "./storage";
+import { cacheForAccount, labelsItem, projectsItem } from "./storage";
 
 /** Projects and labels rarely change; refresh at most this often. */
 const TTL_MS = 6 * 60 * 60 * 1000;
@@ -39,13 +40,15 @@ function useRefresh(
   }, [fetchedAt]);
 }
 
-export function useProjects(token: string): TodoistProject[] {
+export function useProjects(token: TodoistConnection): TodoistProject[] {
   const [cached] = useStorageItem(projectsItem);
   useRefresh(
     projectsItem as CachedItem,
     async () => {
       const projects = await fetchProjects(token);
-      await projectsItem.setValue({ projects, fetchedAt: Date.now() });
+      await cacheForAccount(token, () =>
+        projectsItem.setValue({ projects, fetchedAt: Date.now() }),
+      );
     },
     // Saved before the Inbox was marked, so it would show under Projects.
     // Fresh lists always have the field, so this cannot repeat.
@@ -54,11 +57,13 @@ export function useProjects(token: string): TodoistProject[] {
   return cached?.projects ?? NO_PROJECTS;
 }
 
-export function useLabels(token: string): string[] {
+export function useLabels(token: TodoistConnection): string[] {
   const [cached] = useStorageItem(labelsItem);
   useRefresh(labelsItem as CachedItem, async () => {
     const labels = await fetchLabels(token);
-    await labelsItem.setValue({ labels, fetchedAt: Date.now() });
+    await cacheForAccount(token, () =>
+      labelsItem.setValue({ labels, fetchedAt: Date.now() }),
+    );
   });
   return cached?.labels ?? NO_LABELS;
 }

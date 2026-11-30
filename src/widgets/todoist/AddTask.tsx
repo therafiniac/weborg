@@ -1,6 +1,7 @@
 import { Plus } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 
+import type { TodoistConnection } from "./connection";
 import {
   quickAdd,
   taskUrl,
@@ -40,7 +41,7 @@ export default function AddTask({
   onOpenForm,
   onError,
 }: {
-  token: string;
+  token: TodoistConnection;
   projects: TodoistProject[];
   /** Used when the text has no date; "" for none. */
   defaultDue: string;

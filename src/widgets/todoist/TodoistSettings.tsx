@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import type { TodoistConnection } from "./connection";
 import { useStorageItem } from "@/core/storage/useStorageItem";
 import type { WidgetSettingsProps } from "@/core/widgets/types";
 import { CheckboxField, RangeField, SelectField, TextField } from "@/ui/fields";
@@ -13,10 +14,11 @@ import {
   TOKEN_SETTINGS_URL,
 } from "./api";
 import { ShowPasswordSettings } from "./privacy";
+import { signInToTodoist } from "./oauth";
 import { useLabels, useProjects } from "./useProjects";
 import { viewChoices } from "./ViewMenu";
 import { decodeView, encodeView, viewName } from "./views";
-import { clearTodoistCache, tokenItem } from "./storage";
+import { saveConnection, tokenItem } from "./storage";
 
 type Status = { kind: "idle" | "busy" | "error"; message?: string };
 
@@ -24,20 +26,11 @@ export default function TodoistSettings({
   data,
   setData,
 }: WidgetSettingsProps<TodoistData>) {
-  const [token, setToken] = useStorageItem(tokenItem);
+  const [token] = useStorageItem(tokenItem);
 
   return (
     <>
-      {token === undefined ? null : token ? (
-        <Connected
-          onDisconnect={async () => {
-            await setToken("");
-            await clearTodoistCache();
-          }}
-        />
-      ) : (
-        <Connect onConnect={setToken} />
-      )}
+      {token !== undefined && <AccountSettings connection={token} />}
       {token && <ViewFields token={token} data={data} setData={setData} />}
       <TextField
         label="Default date for new tasks"
@@ -72,85 +65,142 @@ export default function TodoistSettings({
   );
 }
 
-function Connect({
-  onConnect,
-}: {
-  onConnect: (token: string) => Promise<void>;
-}) {
+function AccountSettings({ connection }: { connection: TodoistConnection }) {
   const [draft, setDraft] = useState("");
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const oauth = typeof connection !== "string";
+  const busy = status.kind === "busy";
 
-  const connect = async () => {
-    const token = draft.trim();
-    if (!token) return;
+  const connect = async (method: "oauth" | "token") => {
+    if (busy) return;
     setStatus({ kind: "busy" });
     try {
-      // Ask first: browsers only allow it during the click
       if (!(await requestHostAccess())) {
-        setStatus({
-          kind: "error",
-          message:
-            "Weborg needs permission to connect to Todoist to load tasks.",
-        });
-        return;
+        throw new TodoistError(
+          "auth",
+          "Weborg needs permission to connect to Todoist to load tasks.",
+        );
       }
-      await fetchTasks(token, { kind: "all" });
-      await onConnect(token);
+      if (method === "oauth") {
+        const { account, session } = await signInToTodoist();
+        await saveConnection(account, session);
+      } else {
+        const token = draft.trim();
+        await fetchTasks(token, { kind: "all" }).catch((error: unknown) => {
+          if (error instanceof TodoistError && error.kind === "auth")
+            throw new TodoistError(
+              "auth",
+              "That token was not accepted. Check it and try again.",
+            );
+          throw error;
+        });
+        await saveConnection(token);
+      }
+      setDraft("");
+      setStatus({ kind: "idle" });
     } catch (error) {
       setStatus({
         kind: "error",
         message:
           error instanceof TodoistError
-            ? error.kind === "auth"
-              ? "That token was not accepted. Check it and try again."
-              : error.message
+            ? error.message
             : "Could not connect to Todoist.",
       });
     }
   };
 
   return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        void connect();
-      }}
-    >
-      <TextField
-        label="Todoist API token"
-        type="password"
-        value={draft}
-        invalid={status.kind === "error"}
-        onChange={setDraft}
-        hint={
-          status.kind === "error" ? (
-            status.message
-          ) : (
-            <>
-              Copy it from{" "}
-              <a href={TOKEN_SETTINGS_URL} target="_blank" rel="noreferrer">
-                Todoist → Settings → Integrations → Developer
-              </a>
-              . It stays on this device: it is not synced or included in
-              backups, and is stored unencrypted, like other extension data.
-            </>
-          )
-        }
-      />
+    <>
+      {connection && (
+        <Connected
+          busy={busy}
+          readOnly={oauth && !connection.canWrite}
+          onDisconnect={async () => {
+            setStatus({ kind: "busy" });
+            try {
+              await saveConnection("");
+              setStatus({ kind: "idle" });
+            } catch {
+              setStatus({
+                kind: "error",
+                message: "Could not disconnect Todoist.",
+              });
+            }
+          }}
+        />
+      )}
       <div className="field">
-        <button
-          type="submit"
-          className="button button--primary"
-          disabled={!draft.trim() || status.kind === "busy"}
-        >
-          {status.kind === "busy" ? "Connecting…" : "Connect"}
-        </button>
+        <div>
+          <button
+            type="button"
+            className={oauth ? "button" : "button button--primary"}
+            disabled={busy}
+            onClick={() => void connect("oauth")}
+          >
+            {oauth ? "Reconnect Todoist" : "Connect Todoist"}
+          </button>
+        </div>
+        {!oauth && (
+          <span className="hint">Sign in to Todoist and approve access.</span>
+        )}
+        {busy && <span role="status">Working…</span>}
+        {status.kind === "error" && (
+          <span className="field__error" role="alert">
+            {status.message}
+          </span>
+        )}
       </div>
-    </form>
+      <details
+        className="integration-fallback"
+        key={connection ? "connected" : "disconnected"}
+      >
+        <summary>Use an API token instead</summary>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (draft.trim()) void connect("token");
+          }}
+        >
+          <TextField
+            label="Todoist API token"
+            type="password"
+            value={draft}
+            onChange={setDraft}
+            hint={
+              <>
+                Copy it from{" "}
+                <a href={TOKEN_SETTINGS_URL} target="_blank" rel="noreferrer">
+                  Todoist → Settings → Integrations → Developer
+                </a>
+                . It stays on this device: it is not synced or included in
+                backups, and is stored unencrypted, like other extension data.
+              </>
+            }
+          />
+          <div className="field">
+            <button
+              type="submit"
+              className="button"
+              disabled={!draft.trim() || busy}
+            >
+              Connect with API token
+            </button>
+          </div>
+        </form>
+      </details>
+    </>
   );
 }
 
-function Connected({ onDisconnect }: { onDisconnect: () => Promise<void> }) {
+function Connected({
+  busy,
+  readOnly,
+  onDisconnect,
+}: {
+  busy: boolean;
+  readOnly: boolean;
+  onDisconnect: () => Promise<void>;
+}) {
   // Firefox lets people revoke site access from the add-ons manager
   const [access, setAccess] = useState<boolean | null>(null);
 
@@ -165,7 +215,9 @@ function Connected({ onDisconnect }: { onDisconnect: () => Promise<void> }) {
       <span className="hint">
         {access === false
           ? "Connected, but Weborg no longer has permission to reach Todoist."
-          : "Connected to Todoist."}
+          : readOnly
+            ? "Connected to Todoist with read-only access."
+            : "Connected to Todoist."}
       </span>
       <div style={{ display: "flex", gap: "0.5rem" }}>
         {access === false && (
@@ -184,11 +236,8 @@ function Connected({ onDisconnect }: { onDisconnect: () => Promise<void> }) {
         <button
           type="button"
           className="button button--danger"
-          onClick={() => {
-            onDisconnect().catch((error: unknown) =>
-              console.error("Weborg: failed to disconnect Todoist", error),
-            );
-          }}
+          disabled={busy}
+          onClick={() => void onDisconnect()}
         >
           Disconnect
         </button>
@@ -203,7 +252,7 @@ function ViewFields({
   data,
   setData,
 }: {
-  token: string;
+  token: TodoistConnection;
   data: TodoistData;
   setData: (data: TodoistData) => void;
 }) {

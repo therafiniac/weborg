@@ -9,6 +9,7 @@ import type { WidgetProps } from "@/core/widgets/types";
 import type { TodoistData } from ".";
 import AddTask, { AddedMessage, whereAdded, type AddedNotice } from "./AddTask";
 import { closeTask, deleteTask, type TodoistTask } from "./api";
+import { accountKey, type TodoistConnection } from "./connection";
 import { useShowPassword } from "./privacy";
 import { tokenItem } from "./storage";
 import TaskForm from "./TaskForm";
@@ -37,7 +38,7 @@ export default function Todoist(props: WidgetProps<TodoistData>) {
       style={{ width: `min(${props.data.width}px, 90vw)` }}
     >
       {token ? (
-        <TaskList token={token} {...props} />
+        <TaskList key={accountKey(token)} token={token} {...props} />
       ) : (
         <p className="todoist__message">
           Connect Todoist in this widget's settings.
@@ -54,7 +55,9 @@ function TaskList({
   token,
   data,
   setData,
-}: WidgetProps<TodoistData> & { token: string }) {
+}: WidgetProps<TodoistData> & { token: TodoistConnection }) {
+  const canWrite = typeof token === "string" || token.canWrite;
+  const canDelete = typeof token === "string" || token.canDelete;
   // With hideOnOpen, each new tab starts hidden and showing is not saved
   const [tabHidden, setTabHidden] = useState(true);
   const hidden = data.hideOnOpen ? tabHidden : data.hidden;
@@ -81,7 +84,7 @@ function TaskList({
   /** Remove at once; put it back if Todoist refuses. */
   const removeWith = async (
     task: TodoistTask,
-    action: (token: string, id: string) => Promise<void>,
+    action: (token: TodoistConnection, id: string) => Promise<void>,
   ) => {
     removeTask(task.id);
     if (expanded === task.id) setExpanded(null);
@@ -235,7 +238,11 @@ function TaskList({
                           else void reload();
                         }}
                         onCancel={() => setMode({ kind: "list" })}
-                        onDelete={() => void removeWith(task, deleteTask)}
+                        onDelete={
+                          canDelete
+                            ? () => void removeWith(task, deleteTask)
+                            : undefined
+                        }
                         onError={setError}
                       />
                     </li>
@@ -251,12 +258,24 @@ function TaskList({
                       onToggle={() =>
                         setExpanded((id) => (id === task.id ? null : task.id))
                       }
-                      onComplete={() => void removeWith(task, closeTask)}
-                      onEdit={() => {
-                        setExpanded(null);
-                        setMode({ kind: "edit", id: task.id });
-                      }}
-                      onDelete={() => void removeWith(task, deleteTask)}
+                      onComplete={
+                        canWrite
+                          ? () => void removeWith(task, closeTask)
+                          : undefined
+                      }
+                      onEdit={
+                        canWrite
+                          ? () => {
+                              setExpanded(null);
+                              setMode({ kind: "edit", id: task.id });
+                            }
+                          : undefined
+                      }
+                      onDelete={
+                        canDelete
+                          ? () => void removeWith(task, deleteTask)
+                          : undefined
+                      }
                     />
                   ),
                 )}
@@ -268,7 +287,7 @@ function TaskList({
 
       {/* Adding and editing are everyday use, so they stay on when locked.
           One form at a time: the add box hides while a form is open. */}
-      {hidden ? null : mode.kind === "create" ? (
+      {hidden || !canWrite ? null : mode.kind === "create" ? (
         <TaskForm
           token={token}
           projects={projects}

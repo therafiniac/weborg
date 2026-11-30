@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import type { TodoistConnection } from "./connection";
 import { fetchTasks, sortTasks, TodoistError, type TodoistTask } from "./api";
-import { cacheItem, saveCache } from "./storage";
+import { cacheForAccount, cacheItem, saveCache } from "./storage";
 import { viewKey, viewQuery, type TodoistView } from "./views";
 
 /** Filter edits arrive per keystroke; wait before asking Todoist. */
@@ -15,7 +16,7 @@ export interface TasksState {
   error: TodoistError | null;
 }
 
-export function useTasks(token: string, view: TodoistView) {
+export function useTasks(token: TodoistConnection, view: TodoistView) {
   // Objects change identity each render; the key is what matters
   const filter = viewKey(view);
   const [state, setState] = useState<TasksState>({
@@ -44,8 +45,9 @@ export function useTasks(token: string, view: TodoistView) {
       fetchedAt.current = Date.now();
       loadedFilter.current = filter;
       setState({ tasks, loading: false, error: null });
-      saveCache(filter, tasks).catch((error: unknown) =>
-        console.error("Weborg: failed to cache Todoist tasks", error),
+      cacheForAccount(token, () => saveCache(filter, tasks)).catch(
+        (error: unknown) =>
+          console.error("Weborg: failed to cache Todoist tasks", error),
       );
       return tasks;
     } catch (error) {

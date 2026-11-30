@@ -27,9 +27,9 @@ export default function TaskRow({
   overdue: boolean;
   expanded: boolean;
   onToggle: () => void;
-  onComplete: () => void;
-  onEdit: () => void;
-  onDelete: () => void;
+  onComplete?: () => void;
+  onEdit?: () => void;
+  onDelete?: () => void;
 }) {
   const detailsId = `todoist-details-${task.id}`;
   const labels = task.labels ?? [];
@@ -37,14 +37,16 @@ export default function TaskRow({
   return (
     <li className={`todoist__task${expanded ? " is-expanded" : ""}`}>
       <div className="todoist__task-row">
-        <button
-          type="button"
-          className={`todoist__check todoist__check--p${task.priority}`}
-          aria-label={`Complete "${task.content}"`}
-          onClick={onComplete}
-        >
-          <Circle size={16} />
-        </button>
+        {onComplete && (
+          <button
+            type="button"
+            className={`todoist__check todoist__check--p${task.priority}`}
+            aria-label={`Complete "${task.content}"`}
+            onClick={onComplete}
+          >
+            <Circle size={16} />
+          </button>
+        )}
         <button
           type="button"
           className="todoist__content"
@@ -86,15 +88,17 @@ export default function TaskRow({
           >
             <ExternalLink size={14} />
           </a>
-          <button
-            type="button"
-            className="todoist__icon-button"
-            aria-label={`Edit "${task.content}"`}
-            title="Edit"
-            onClick={onEdit}
-          >
-            <Pencil size={14} />
-          </button>
+          {onEdit && (
+            <button
+              type="button"
+              className="todoist__icon-button"
+              aria-label={`Edit "${task.content}"`}
+              title="Edit"
+              onClick={onEdit}
+            >
+              <Pencil size={14} />
+            </button>
+          )}
         </span>
       </div>
 
@@ -128,7 +132,7 @@ export default function TaskRow({
             )}
           </dl>
           <div className="todoist-editor__footer">
-            <DeleteButton onDelete={onDelete} />
+            {onDelete && <DeleteButton onDelete={onDelete} />}
             <span className="todoist-editor__actions">
               <a
                 className="todoist__text-button"
@@ -138,13 +142,15 @@ export default function TaskRow({
               >
                 Open in Todoist
               </a>
-              <button
-                type="button"
-                className="todoist__text-button todoist__text-button--primary"
-                onClick={onEdit}
-              >
-                Edit
-              </button>
+              {onEdit && (
+                <button
+                  type="button"
+                  className="todoist__text-button todoist__text-button--primary"
+                  onClick={onEdit}
+                >
+                  Edit
+                </button>
+              )}
             </span>
           </div>
         </div>

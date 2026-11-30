@@ -3,14 +3,16 @@ import { storage } from "wxt/utils/storage";
 import type { PasswordRecord } from "@/core/security/password";
 
 import type { TodoistProject, TodoistTask } from "./api";
+import {
+  accountKey,
+  sessionItem,
+  tokenItem,
+  withAccountLock,
+  type TodoistConnection,
+  type TodoistSession,
+} from "./connection";
 
-/**
- * Kept apart from widget data so backups never include it, and local so it
- * never syncs. "Reset everything" clears it with the rest of local storage.
- */
-export const tokenItem = storage.defineItem<string>("local:todoist-token", {
-  fallback: "",
-});
+export { tokenItem } from "./connection";
 
 export interface CachedTasks {
   tasks: TodoistTask[];
@@ -55,6 +57,29 @@ export async function clearTodoistCache() {
     projectsItem.setValue(null),
     labelsItem.setValue(null),
   ]);
+}
+
+export function saveConnection(
+  connection: TodoistConnection,
+  session: TodoistSession | null = null,
+) {
+  return withAccountLock(async () => {
+    await clearTodoistCache();
+    await storage.setItems([
+      { item: sessionItem, value: session },
+      { item: tokenItem, value: connection },
+    ]);
+  });
+}
+
+export function cacheForAccount(
+  connection: TodoistConnection,
+  save: () => Promise<void>,
+) {
+  return withAccountLock(async () => {
+    if (accountKey(await tokenItem.getValue()) === accountKey(connection))
+      await save();
+  });
 }
 
 /**
