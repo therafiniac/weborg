@@ -26,12 +26,14 @@ Copy for the AMO submission form. Keep in sync with the README.
 > up without writing code.
 >
 > • Widgets you place anywhere: clock, greeting, search, quick links,
-> notes, text and Todoist
+> notes, text, Todoist and Habitica
+> • Stack widgets or switch between them with a carousel at any position
 > • Quick links as tiles or plain links, with folders, tabs, drag to
 > reorder and number keys 1–9
-> • Todoist: see, add, edit, complete and delete tasks, with Todoist's
+> • Todoist: sign in to see, add, edit, complete and delete tasks, with Todoist's
 > views (Inbox, Today, Next 7 days, Upcoming, projects, labels) and Quick
 > Add syntax
+> • Habitica: check off Dailies and To-Dos and score Habits
 > • Light, dark or system theme, with a one-click switch
 > • Dynamic backgrounds that change with the theme, plus colours, gradients
 > or your own images (one per theme if you like)
@@ -40,10 +42,10 @@ Copy for the AMO submission form. Keep in sync with the README.
 > • Fonts, sizes, colours and spacing, globally or per widget
 > • Backup and restore your settings
 >
-> Privacy: everything stays in your browser. No accounts, no analytics.
+> Privacy: Weborg has no account system or analytics.
 > Weborg only contacts another site for features you turn on: your search
 > engine when you search, website icons (optional, off by default) and
-> Todoist after you connect it.
+> Todoist or Habitica when you connect the corresponding widget.
 >
 > Open source (MIT): https://github.com/therafiniac/weborg
 
