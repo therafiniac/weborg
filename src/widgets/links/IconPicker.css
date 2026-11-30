@@ -1,0 +1,37 @@
+.icon-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+}
+
+.icon-picker__option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--glass-fill);
+  color: inherit;
+  cursor: pointer;
+}
+
+.icon-picker__option:hover {
+  background: var(--glass-fill-strong);
+}
+
+.icon-picker__option:has(input:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.icon-picker__option--active {
+  border-color: var(--color-accent);
+  background: var(--glass-fill-strong);
+}
+
+.icon-picker__special {
+  font-weight: 700;
+  font-size: 0.9rem;
+}

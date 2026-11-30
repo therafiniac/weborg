@@ -1,0 +1,132 @@
+.links__tile {
+  position: relative;
+  min-width: 0;
+}
+
+.links__actions {
+  position: absolute;
+  z-index: 1;
+  top: -10px;
+  right: 3px;
+  display: flex;
+  padding: 2px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-popover);
+}
+
+.links__drag:hover,
+.links__drag:focus-within,
+.links__tile:hover,
+.links__tile:focus-within {
+  z-index: 1;
+}
+
+.links__action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.links__action:hover,
+.links__action:focus-visible {
+  background: var(--color-surface-2);
+  color: var(--color-accent);
+}
+
+.links__action--delete:hover,
+.links__action--delete:focus-visible {
+  color: var(--color-danger-bg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.links__drag, .links__tile):not(:hover, :focus-within) > .links__actions {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+.links__dialog {
+  box-sizing: border-box;
+  width: min(28rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-align: left;
+  pointer-events: auto;
+  box-shadow: var(--shadow-popover);
+}
+
+.links__dialog--delete {
+  width: min(23rem, calc(100vw - 2rem));
+}
+
+.links__dialog::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
+.links__dialog form {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-height: calc(100dvh - 2rem - 2px);
+}
+
+.links__dialog h2 {
+  margin: 0;
+  padding: 1.2rem 1.25rem 0.75rem;
+  font-size: 1.15rem;
+  overflow-wrap: anywhere;
+}
+
+.links__dialog-body {
+  display: grid;
+  gap: 0.8rem;
+  padding: 0.25rem 1.25rem 1.1rem;
+  overflow-y: auto;
+}
+
+.links__dialog-body .field {
+  margin-bottom: 0;
+}
+
+.links__dialog-message {
+  margin: 0;
+  color: var(--color-muted);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.links__dialog-message strong {
+  color: var(--color-text);
+}
+
+.links__dialog-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.85rem 1.25rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.links__dialog-confirm-delete {
+  border-color: var(--color-danger-bg);
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+}
+
+.links__dialog-confirm-delete:hover {
+  border-color: var(--color-danger-bg);
+  filter: brightness(0.93);
+}
