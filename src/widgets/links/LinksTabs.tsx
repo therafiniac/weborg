@@ -6,6 +6,7 @@ import AddLinkPopover from "./AddLinkPopover";
 import AddLinkTile from "./AddLinkTile";
 import type { Folder, Link, LinksData } from "./model";
 import { activeTabOf, buildTabs, LOOSE_TAB_ID, tabIndexForKey } from "./tabs";
+import TileActions, { type TileChanges } from "./TileActions";
 import { DraggableTile, DroppableTab } from "./TileDnd";
 import { useNumberShortcuts } from "./useNumberShortcuts";
 
@@ -22,6 +23,7 @@ interface Props {
   onAddFolder: (folder: Folder) => void;
   /** Show the "+" tile (setting on and page not locked). */
   canAdd: boolean;
+  changes?: TileChanges;
 }
 
 /** Folders as tabs; the active tab's links fill the panel below. */
@@ -34,6 +36,7 @@ export default function LinksTabs({
   onAddLink,
   onAddFolder,
   canAdd,
+  changes,
 }: Props) {
   const baseId = useId();
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -107,49 +110,65 @@ export default function LinksTabs({
         role="tablist"
         aria-label="Link folders"
       >
-        {tabs.map((tab, index) => (
-          <DroppableTab key={tab.id} tabId={tab.id}>
-            {(dropOver) => (
-              <button
-                ref={(element) => {
-                  tabRefs.current[index] = element;
-                }}
-                id={tabId(tab.id)}
-                type="button"
-                role="tab"
-                className={`links-tabs__tab${dropOver ? " links-tabs__tab--drop" : ""}`}
-                aria-selected={tab.id === active.id}
-                aria-controls={panelId}
-                tabIndex={tab.id === active.id ? 0 : -1}
-                onClick={() => select(tab.id)}
-                onPointerEnter={() => {
-                  if (data.tabSwitch !== "hover") return;
-                  clearTimeout(hoverTimer.current);
-                  hoverTimer.current = setTimeout(
-                    () => select(tab.id),
-                    HOVER_DELAY_MS,
-                  );
-                }}
-                onPointerLeave={() => clearTimeout(hoverTimer.current)}
-                onKeyDown={(event) => {
-                  const next = tabIndexForKey(event.key, index, tabs.length);
-                  if (next === null) return;
-                  event.preventDefault();
-                  select(tabs[next]!.id);
-                  tabRefs.current[next]?.focus();
-                }}
-              >
-                <span className="links__icon">
-                  <NamedIcon name={tab.icon} />
-                </span>
-                <span className="links-tabs__name">{tab.name}</span>
-                <span className="links-tabs__count" aria-hidden>
-                  {tab.links.length}
-                </span>
-              </button>
-            )}
-          </DroppableTab>
-        ))}
+        {tabs.map((tab, index) => {
+          const folder = changes
+            ? data.items.find(
+                (item) => item.kind === "folder" && item.id === tab.id,
+              )
+            : undefined;
+          return (
+            <DroppableTab key={tab.id} tabId={tab.id}>
+              {(dropOver) => (
+                <div className="links__tile" role="presentation">
+                  <button
+                    ref={(element) => {
+                      tabRefs.current[index] = element;
+                    }}
+                    id={tabId(tab.id)}
+                    type="button"
+                    role="tab"
+                    className={`links-tabs__tab${dropOver ? " links-tabs__tab--drop" : ""}`}
+                    aria-selected={tab.id === active.id}
+                    aria-controls={panelId}
+                    tabIndex={tab.id === active.id ? 0 : -1}
+                    onClick={() => select(tab.id)}
+                    onPointerEnter={() => {
+                      if (data.tabSwitch !== "hover") return;
+                      clearTimeout(hoverTimer.current);
+                      hoverTimer.current = setTimeout(
+                        () => select(tab.id),
+                        HOVER_DELAY_MS,
+                      );
+                    }}
+                    onPointerLeave={() => clearTimeout(hoverTimer.current)}
+                    onKeyDown={(event) => {
+                      const next = tabIndexForKey(
+                        event.key,
+                        index,
+                        tabs.length,
+                      );
+                      if (next === null) return;
+                      event.preventDefault();
+                      select(tabs[next]!.id);
+                      tabRefs.current[next]?.focus();
+                    }}
+                  >
+                    <span className="links__icon">
+                      <NamedIcon name={tab.icon} />
+                    </span>
+                    <span className="links-tabs__name">{tab.name}</span>
+                    <span className="links-tabs__count" aria-hidden>
+                      {tab.links.length}
+                    </span>
+                  </button>
+                  {changes && folder && (
+                    <TileActions item={folder} changes={changes} />
+                  )}
+                </div>
+              )}
+            </DroppableTab>
+          );
+        })}
       </div>
 
       <div
@@ -178,6 +197,7 @@ export default function LinksTabs({
                   openInNewTab={data.openInNewTab}
                   favicons={data.favicons}
                 />
+                {changes && <TileActions item={link} changes={changes} />}
               </DraggableTile>
             ))}
             {addTile(addLabel)}

@@ -7,6 +7,7 @@ import LinkTile from "./LinkTile";
 import type { Folder, Link } from "./model";
 import AddLinkTile from "./AddLinkTile";
 import QuickAddForm from "./settings/QuickAddForm";
+import TileActions, { type TileChanges } from "./TileActions";
 import { useAnchoredPopover } from "./useAnchoredPopover";
 
 interface Props {
@@ -21,6 +22,7 @@ interface Props {
   shortcuts: boolean;
   /** Show the "+" tile for adding links to this folder. */
   showAddTile: boolean;
+  changes?: TileChanges;
   onAddLink: (link: Link) => void;
   onClose: () => void;
 }
@@ -39,6 +41,7 @@ export default function FolderPopup({
   favicons,
   shortcuts,
   showAddTile,
+  changes,
   onAddLink,
   onClose,
 }: Props) {
@@ -104,13 +107,15 @@ export default function FolderPopup({
             }
           >
             {folder.links.map((link, index) => (
-              <LinkTile
-                key={link.id}
-                link={link}
-                number={shortcuts && index < 9 ? index + 1 : undefined}
-                openInNewTab={openInNewTab}
-                favicons={favicons}
-              />
+              <div className="links__tile" key={link.id}>
+                <LinkTile
+                  link={link}
+                  number={shortcuts && index < 9 ? index + 1 : undefined}
+                  openInNewTab={openInNewTab}
+                  favicons={favicons}
+                />
+                {changes && <TileActions item={link} changes={changes} />}
+              </div>
             ))}
             {showAddTile && (
               <AddLinkTile

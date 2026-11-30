@@ -22,7 +22,7 @@ export default function LinkTile({
     return (
       <span
         className="links__item links__item--invalid"
-        title={`"${link.url}" is not a valid web address. Fix it in settings.`}
+        title={`"${link.url}" is not a valid web address.`}
       >
         <span className="links__label">{label}</span>
       </span>
