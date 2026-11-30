@@ -1,18 +1,24 @@
-import { Pencil } from "lucide-react";
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { Pencil, Trash2 } from "lucide-react";
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { createPortal } from "react-dom";
 
 import { TextField } from "@/ui/fields";
 
 import type { Item } from "./model";
 import IconPicker from "./settings/IconPicker";
-import TileDelete from "./TileDelete";
 import { hostname, linkLabel, normalizeUrl } from "./url";
+import "./TileActions.css";
+
+type TilePatch = { name: string; icon: string; url?: string };
 
 export interface TileChanges {
-  update: (
-    id: string,
-    patch: { name: string; icon: string; url?: string },
-  ) => void;
+  update: (id: string, patch: TilePatch) => void;
   remove: (id: string) => void;
 }
 
@@ -23,44 +29,71 @@ export default function TileActions({
   item: Item;
   changes: TileChanges;
 }) {
-  const [editing, setEditing] = useState(false);
-  const label =
-    item.kind === "link" ? linkLabel(item) : `folder ${item.name || "Folder"}`;
-  const count = item.kind === "folder" ? item.links.length : 0;
+  const [action, setAction] = useState<"edit" | "delete" | null>(null);
+  const name = item.kind === "link" ? linkLabel(item) : item.name || "Folder";
+  const label = item.kind === "link" ? name : `folder ${name}`;
+  const close = () => setAction(null);
 
   return (
-    <div
-      className="links__actions"
-      onPointerDown={(event) => event.stopPropagation()}
-    >
-      <button
-        className="links__action links__edit"
-        type="button"
-        title={`Edit ${label}`}
-        aria-label={`Edit ${label}`}
-        aria-haspopup="dialog"
-        onClick={() => setEditing(true)}
+    <>
+      <div
+        className="links__actions"
+        onPointerDown={(event) => event.stopPropagation()}
       >
-        <Pencil size={14} aria-hidden />
-      </button>
-      <TileDelete
-        label={label}
-        detail={
-          count
-            ? `and its ${count} ${count === 1 ? "link" : "links"}`
-            : undefined
-        }
-        onConfirm={() => changes.remove(item.id)}
-      />
-      {editing && (
+        <button
+          className="links__action"
+          type="button"
+          title={`Edit ${label}`}
+          aria-label={`Edit ${label}`}
+          aria-haspopup="dialog"
+          onClick={() => setAction("edit")}
+        >
+          <Pencil size={14} aria-hidden />
+        </button>
+        <button
+          className="links__action links__action--delete"
+          type="button"
+          title={`Delete ${label}`}
+          aria-label={`Delete ${label}`}
+          aria-haspopup="dialog"
+          onClick={() => setAction("delete")}
+        >
+          <Trash2 size={14} aria-hidden />
+        </button>
+      </div>
+      {action === "edit" && (
         <TileEditor
           item={item}
           title={`Edit ${label}`}
           onSave={(patch) => changes.update(item.id, patch)}
-          onClose={() => setEditing(false)}
+          onClose={close}
         />
       )}
-    </div>
+      {action === "delete" && (
+        <TileDialog
+          title={item.kind === "link" ? "Delete link?" : "Delete folder?"}
+          confirmLabel="Delete"
+          onClose={close}
+          onConfirm={(dismiss) => {
+            dismiss();
+            changes.remove(item.id);
+          }}
+          danger
+        >
+          <p className="links__dialog-message">
+            Remove <strong>{name}</strong> from Quick Links?
+            {item.kind === "folder" && item.links.length > 0 && (
+              <>
+                {" "}
+                {item.links.length === 1
+                  ? "The link in this folder will also be deleted."
+                  : `All ${item.links.length} links in this folder will also be deleted.`}
+              </>
+            )}
+          </p>
+        </TileDialog>
+      )}
+    </>
   );
 }
 
@@ -72,11 +105,9 @@ function TileEditor({
 }: {
   item: Item;
   title: string;
-  onSave: (patch: { name: string; icon: string; url?: string }) => void;
+  onSave: (patch: TilePatch) => void;
   onClose: () => void;
 }) {
-  const titleId = useId();
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const [name, setName] = useState(item.name);
   const [icon, setIcon] = useState(item.icon);
   const [url, setUrl] = useState(item.kind === "link" ? item.url : "");
@@ -85,62 +116,108 @@ function TileEditor({
   const address = link ? normalizeUrl(url) : null;
   const invalid = submitted && link && !address;
 
+  return (
+    <TileDialog
+      title={title}
+      confirmLabel="Save"
+      onClose={onClose}
+      onConfirm={(dismiss) => {
+        setSubmitted(true);
+        if (link && !address) return;
+        dismiss();
+        onSave({
+          name: name.trim(),
+          icon,
+          ...(address ? { url: address } : {}),
+        });
+      }}
+    >
+      {link && (
+        <TextField
+          label="Address"
+          value={url}
+          onChange={setUrl}
+          invalid={invalid}
+          hint={invalid ? "Enter a web address like example.com" : undefined}
+        />
+      )}
+      <TextField
+        label={link ? "Name (optional)" : "Folder name"}
+        value={name}
+        onChange={setName}
+        placeholder={link ? hostname(url) : "Folder"}
+      />
+      <IconPicker value={icon} onChange={setIcon} includeSpecial={link} />
+    </TileDialog>
+  );
+}
+
+function TileDialog({
+  title,
+  confirmLabel,
+  onConfirm,
+  onClose,
+  danger = false,
+  children,
+}: {
+  title: string;
+  confirmLabel: string;
+  onConfirm: (dismiss: () => void) => void;
+  onClose: () => void;
+  danger?: boolean;
+  children: ReactNode;
+}) {
+  const titleId = useId();
+  const bodyId = useId();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
-    if (!dialog?.open) dialog?.showModal();
+    if (dialog && !dialog.open) dialog.showModal();
   }, []);
 
-  return (
+  const dismiss = () => {
+    dialogRef.current?.close();
+    onClose();
+  };
+
+  // Keep the modal outside the tile's hover visibility and transform styles.
+  return createPortal(
     <dialog
       ref={dialogRef}
-      className="links__editor"
+      className={`links__dialog${danger ? " links__dialog--delete" : ""}`}
       aria-labelledby={titleId}
-      onClose={onClose}
+      aria-describedby={danger ? bodyId : undefined}
+      onCancel={(event) => {
+        event.preventDefault();
+        dismiss();
+      }}
+      onPointerDown={(event) => event.stopPropagation()}
       onKeyDown={(event) => event.stopPropagation()}
     >
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          setSubmitted(true);
-          if (link && !address) return;
-          onSave({
-            name: name.trim(),
-            icon,
-            ...(address ? { url: address } : {}),
-          });
-          dialogRef.current?.close();
+          onConfirm(dismiss);
         }}
       >
         <h2 id={titleId}>{title}</h2>
-        {link && (
-          <TextField
-            label="Address"
-            value={url}
-            onChange={setUrl}
-            invalid={invalid}
-            hint={invalid ? "Enter a web address like example.com" : undefined}
-          />
-        )}
-        <TextField
-          label={link ? "Name (optional)" : "Folder name"}
-          value={name}
-          onChange={setName}
-          placeholder={link ? hostname(url) : "Folder"}
-        />
-        <IconPicker value={icon} onChange={setIcon} includeSpecial={link} />
-        <div className="links__editor-buttons">
-          <button
-            type="button"
-            className="button"
-            onClick={() => dialogRef.current?.close()}
-          >
+        <div id={bodyId} className="links__dialog-body">
+          {children}
+        </div>
+        <footer className="links__dialog-buttons">
+          <button type="button" className="button" onClick={dismiss}>
             Cancel
           </button>
-          <button type="submit" className="button button--primary">
-            Save
+          <button
+            type="submit"
+            className={`button ${danger ? "links__dialog-confirm-delete" : "button--primary"}`}
+          >
+            {confirmLabel}
           </button>
-        </div>
+        </footer>
       </form>
-    </dialog>
+    </dialog>,
+    document.body,
   );
 }
