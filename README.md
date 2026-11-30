@@ -4,20 +4,19 @@ A calm, customisable new tab page for Chrome and Firefox. Arrange widgets,
 pick a background that follows your light or dark theme, and keep your
 links and tasks one keypress away, all without writing a line of code.
 
-Free and open source. No accounts, no analytics, no tracking.
+Free and open source. No Weborg account, analytics, or tracking.
 
 <a href="https://ko-fi.com/Q3C02B5R99" target="_blank"><img height="36" src="https://storage.ko-fi.com/cdn/kofi6.png?v=6" alt="Buy Me a Coffee at ko-fi.com" /></a>
 
 [![MIT licence](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
-> **Status:** v0.2.5, an early public release. Install it locally from
-> the [latest release](https://github.com/therafiniac/weborg/releases/latest).
-> Chrome Web Store and Firefox Add-ons listings are coming soon.
+> **Status:** v0.2.6. Install Weborg from [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/weborg/)
+> or get a browser package from the [latest GitHub release](https://github.com/therafiniac/weborg/releases/latest).
 
 ## Features
 
 - **Widgets you place anywhere:** clock, greeting, search, quick links,
-  notes, text and Todoist, in nine screen positions.
+  notes, text, Todoist and Habitica, in nine screen positions.
 - **Position layouts:** stack widgets or show them one at a time with a
   carousel of up to five widgets. Enable a carousel for any position or all
   nine under **Settings → Widgets → Position layout**.
@@ -43,14 +42,11 @@ Free and open source. No accounts, no analytics, no tracking.
 
 ## Install
 
-| Where            | Status                                                                             |
-| ---------------- | ---------------------------------------------------------------------------------- |
-| GitHub (local)   | Available: [latest release](https://github.com/therafiniac/weborg/releases/latest) |
-| Chrome Web Store | Coming soon                                                                        |
-| Firefox Add-ons  | Coming soon                                                                        |
-
-Until the store listings are live, install Weborg from GitHub. It takes
-about a minute.
+| Where            | Status                                                                                 |
+| ---------------- | -------------------------------------------------------------------------------------- |
+| GitHub (local)   | Available: [latest release](https://github.com/therafiniac/weborg/releases/latest)     |
+| Chrome Web Store | Coming soon                                                                            |
+| Firefox Add-ons  | Available on [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/weborg/) |
 
 ### Chrome, Brave, Edge, Opera, Vivaldi and other Chromium browsers
 
@@ -76,8 +72,8 @@ the extensions page. Keeping the same folder keeps your settings.
 
 ### Firefox (140 or newer)
 
-Firefox installs only signed add-ons permanently, and the signed listing
-is coming soon. Until then you can try Weborg for one session:
+Install [Weborg from Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/weborg/)
+for a signed copy with automatic updates. To test a GitHub build for one session:
 
 1. Download `weborg-<version>-firefox.zip` from the
    [latest release](https://github.com/therafiniac/weborg/releases/latest).
@@ -129,9 +125,10 @@ needs to:
 
 Requires Node.js 20 or newer.
 
-For Habitica-enabled builds, set `WXT_HABITICA_CREATOR_ID` to the public
-Habitica User ID of the integration maintainer before building. This ID
-identifies the client in Habitica's required `X-Client` header.
+Official builds include Weborg's public Habitica maintainer ID for the
+`X-Client` header. If you distribute a fork, set
+`WXT_HABITICA_CREATOR_ID` to your integration maintainer's Habitica User
+ID before building.
 
 ```sh
 npm install
@@ -150,7 +147,7 @@ Built with [WXT](https://wxt.dev), React, TypeScript and Vitest. See
 
 ### Rebuilding the Firefox Add-on
 
-The v0.2.5 archives were built on Fedora Linux 45 (x86_64) with Node.js
+The v0.2.6 archives were built on Fedora Linux 45 (x86_64) with Node.js
 24.20.0 and npm 11.19.0. From the extracted source archive, run `npm ci`
 and `npm run zip:firefox` to generate the add-on in `.output/`.
 

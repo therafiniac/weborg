@@ -3,7 +3,9 @@
 All notable changes to Weborg. Versions follow
 [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## 0.2.6
+
+### Added
 
 - Connect Todoist by signing in and approving access. Personal API tokens
   remain available in settings.
@@ -12,6 +14,11 @@ All notable changes to Weborg. Versions follow
 - Show widgets one at a time with a carousel in any screen position.
   Each carousel holds up to five widgets, and all nine positions can use one.
 - Adjust the size of each part of the clock and date independently.
+
+### Changed
+
+- Move Quick Links edit and delete controls clear of tile labels. The
+  deletion confirmation uses a red Delete button.
 
 ## 0.2.5
 
