@@ -50,4 +50,21 @@ describe("normalizeSettings()", () => {
       }).carouselPositions,
     ).toEqual(["top-right", "bottom-left"]);
   });
+
+  it("preserves all widgets in an oversized carousel restored from a backup", () => {
+    const widgets = Array.from({ length: 6 }, (_, order) => ({
+      id: `widget-${order}`,
+      type: "text",
+      position: "bottom-right",
+      order,
+      display: {},
+    }));
+    const restored = normalizeSettings({
+      ...defaultSettings,
+      widgets,
+      carouselPositions: ["bottom-right", "top-right"],
+    });
+    expect(restored.widgets).toEqual(widgets);
+    expect(restored.carouselPositions).toEqual(["top-right"]);
+  });
 });

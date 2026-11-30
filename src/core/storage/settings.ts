@@ -7,7 +7,11 @@ import {
   type Appearance,
   type WidgetDisplay,
 } from "@/core/appearance/appearance";
-import { isPosition, POSITIONS, type Position } from "@/core/layout/positions";
+import {
+  carouselPositionsFor,
+  isPosition,
+  type Position,
+} from "@/core/layout/positions";
 
 import { isRecord } from "./guards";
 
@@ -113,43 +117,36 @@ export const settingsItem = storage.defineItem<Settings>("sync:settings", {
  */
 export function normalizeSettings(value: unknown): Settings {
   if (!isRecord(value)) return defaultSettings;
-  const storedPositions = value.carouselPositions;
-  const carouselPositions = Array.isArray(storedPositions)
-    ? POSITIONS.filter((position) => storedPositions.includes(position))
-    : [];
-  if (!Array.isArray(value.widgets))
-    return {
-      ...defaultSettings,
-      appearance: normalizeAppearance(value.appearance),
-      ui: normalizeUi(value.ui),
-      carouselPositions,
-    };
-
-  const widgets = value.widgets.flatMap((widget, index): WidgetInstance[] => {
-    if (
-      !isRecord(widget) ||
-      typeof widget.id !== "string" ||
-      typeof widget.type !== "string"
-    )
-      return [];
-    return [
-      {
-        id: widget.id,
-        type: widget.type,
-        position: isPosition(widget.position)
-          ? widget.position
-          : "middle-centre",
-        order: typeof widget.order === "number" ? widget.order : index,
-        display: normalizeDisplay(widget.display),
-      },
-    ];
-  });
+  const widgets = Array.isArray(value.widgets)
+    ? value.widgets.flatMap((widget, index): WidgetInstance[] => {
+        if (
+          !isRecord(widget) ||
+          typeof widget.id !== "string" ||
+          typeof widget.type !== "string"
+        )
+          return [];
+        return [
+          {
+            id: widget.id,
+            type: widget.type,
+            position: isPosition(widget.position)
+              ? widget.position
+              : "middle-centre",
+            order: typeof widget.order === "number" ? widget.order : index,
+            display: normalizeDisplay(widget.display),
+          },
+        ];
+      })
+    : defaultSettings.widgets;
 
   return {
     appearance: normalizeAppearance(value.appearance),
     ui: normalizeUi(value.ui),
     widgets,
-    carouselPositions,
+    carouselPositions: carouselPositionsFor(
+      widgets,
+      Array.isArray(value.carouselPositions) ? value.carouselPositions : [],
+    ),
   };
 }
 

@@ -19,7 +19,8 @@ Free and open source. No accounts, no analytics, no tracking.
 - **Widgets you place anywhere:** clock, greeting, search, quick links,
   notes, text and Todoist, in nine screen positions.
 - **Position layouts:** stack widgets or show them one at a time with a
-  carousel. Change a position under **Settings → Widgets → Position layout**.
+  carousel of up to five widgets. Enable a carousel for any position or all
+  nine under **Settings → Widgets → Position layout**.
 - **Quick links:** tiles or plain links, folders, tabs, website icons
   (optional), drag to reorder, and number keys to open links (1–9).
 - **Todoist:** sign in to connect and see, add, edit, complete and delete tasks; Todoist's own

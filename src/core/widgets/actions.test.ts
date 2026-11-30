@@ -1,7 +1,14 @@
 import { defaultAppearance } from "@/core/appearance/appearance";
+import { POSITIONS } from "@/core/layout/positions";
 import type { Settings } from "@/core/storage/settings";
 
-import { addWidget, moveWidget, removeWidget, updateWidget } from "./actions";
+import {
+  addWidget,
+  moveWidget,
+  removeWidget,
+  setWidgetCarousels,
+  updateWidget,
+} from "./actions";
 
 const settings: Settings = {
   appearance: defaultAppearance,
@@ -48,5 +55,35 @@ describe("widget actions", () => {
     expect(moveWidget(settings, "a", -1)).toBe(settings);
     expect(moveWidget(settings, "c", 1)).toBe(settings);
     expect(moveWidget(settings, "zzz", 1)).toBe(settings);
+  });
+
+  it("enforces the carousel limit independently in every position", () => {
+    const full = {
+      ...settings,
+      widgets: POSITIONS.flatMap((position) =>
+        Array.from({ length: 5 }, (_, order) => ({
+          id: `${position}-${order}`,
+          type: "text",
+          position,
+          order,
+          display: {},
+        })),
+      ),
+    };
+    const carousels = setWidgetCarousels(full, POSITIONS);
+    expect(carousels.carouselPositions).toEqual(POSITIONS);
+    for (const position of POSITIONS)
+      expect(addWidget(carousels, "clock", position)).toEqual({
+        settings: carousels,
+        id: null,
+      });
+    expect(
+      updateWidget(carousels, "top-left-0", { position: "bottom-right" }),
+    ).toBe(carousels);
+    const withRoom = removeWidget(carousels, "bottom-right-0");
+    expect(
+      updateWidget(withRoom, "top-left-0", { position: "bottom-right" })
+        .widgets[0]?.position,
+    ).toBe("bottom-right");
   });
 });

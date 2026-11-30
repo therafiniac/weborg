@@ -10,7 +10,7 @@ All notable changes to Weborg. Versions follow
 - Connect Habitica to check off Dailies and To-Dos or score Habits from
   the new tab.
 - Show widgets one at a time with a carousel in any screen position.
-  Each position can use a carousel or keep its widgets stacked.
+  Each carousel holds up to five widgets, and all nine positions can use one.
 
 ## 0.2.5
 

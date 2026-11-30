@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { fakeBrowser } from "wxt/testing/fake-browser";
 
+import { POSITIONS } from "@/core/layout/positions";
 import { settingsItem } from "@/core/storage/settings";
 import App from "@/entrypoints/newtab/App";
 
@@ -99,6 +100,35 @@ describe("Widget management", () => {
     expect(settings.getByLabelText("Habitica API token")).toHaveAttribute(
       "type",
       "password",
+    );
+  });
+
+  it("sets all positions to carousel and lets the user add to a different spot when one fills", async () => {
+    const user = await openSettings();
+    await user.click(screen.getByText("Position layout"));
+    await user.click(
+      screen.getByRole("button", { name: "Use carousel in all positions" }),
+    );
+    await waitFor(async () =>
+      expect((await settingsItem.getValue()).carouselPositions).toEqual(
+        POSITIONS,
+      ),
+    );
+    const add = screen.getByRole("button", { name: "Add widget" });
+    await user.click(add);
+    expect(add).toBeDisabled();
+    expect(
+      screen.getByRole("option", { name: "Centre (carousel full)" }),
+    ).toBeDisabled();
+    await user.selectOptions(
+      screen.getByLabelText("Add at position"),
+      "bottom-left",
+    );
+    await user.click(add);
+    await waitFor(async () =>
+      expect((await settingsItem.getValue()).widgets.at(-1)?.position).toBe(
+        "bottom-left",
+      ),
     );
   });
 
