@@ -6,8 +6,8 @@
 .links__actions {
   position: absolute;
   z-index: 1;
-  top: -10px;
-  right: 3px;
+  top: -14px;
+  right: -4px;
   display: flex;
   padding: 2px;
   border: 1px solid var(--color-border);
