@@ -26,7 +26,8 @@ export default function HabiticaSettings({
 
   const connect = async () => {
     const credentials = { userId: userId.trim(), token: token.trim() };
-    if (!credentials.userId || !credentials.token || busy) return;
+    if (!habiticaAvailable || !credentials.userId || !credentials.token || busy)
+      return;
     setBusy(true);
     setError("");
     try {
@@ -46,9 +47,6 @@ export default function HabiticaSettings({
       setBusy(false);
     }
   };
-
-  if (!habiticaAvailable)
-    return <p className="hint">Habitica is unavailable in this build.</p>;
 
   return (
     <>
@@ -109,11 +107,19 @@ export default function HabiticaSettings({
             value={token}
             onChange={setToken}
           />
+          {!habiticaAvailable && (
+            <p className="hint">
+              This build needs the Weborg maintainer's Habitica User ID before
+              it can connect.
+            </p>
+          )}
           <div>
             <button
               type="submit"
               className="button button--primary"
-              disabled={busy || !userId.trim() || !token.trim()}
+              disabled={
+                !habiticaAvailable || busy || !userId.trim() || !token.trim()
+              }
             >
               {busy ? "Connecting…" : "Connect Habitica"}
             </button>

@@ -150,43 +150,44 @@ function AccountSettings({ connection }: { connection: TodoistConnection }) {
           </span>
         )}
       </div>
-      {!connection && (
-        <details className="integration-fallback">
-          <summary>Use an API token instead</summary>
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (draft.trim()) void connect("token");
-            }}
-          >
-            <TextField
-              label="Todoist API token"
-              type="password"
-              value={draft}
-              onChange={setDraft}
-              hint={
-                <>
-                  Copy it from{" "}
-                  <a href={TOKEN_SETTINGS_URL} target="_blank" rel="noreferrer">
-                    Todoist → Settings → Integrations → Developer
-                  </a>
-                  . It stays on this device: it is not synced or included in
-                  backups, and is stored unencrypted, like other extension data.
-                </>
-              }
-            />
-            <div className="field">
-              <button
-                type="submit"
-                className="button"
-                disabled={!draft.trim() || busy}
-              >
-                Connect with API token
-              </button>
-            </div>
-          </form>
-        </details>
-      )}
+      <details
+        className="integration-fallback"
+        key={connection ? "connected" : "disconnected"}
+      >
+        <summary>Use an API token instead</summary>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (draft.trim()) void connect("token");
+          }}
+        >
+          <TextField
+            label="Todoist API token"
+            type="password"
+            value={draft}
+            onChange={setDraft}
+            hint={
+              <>
+                Copy it from{" "}
+                <a href={TOKEN_SETTINGS_URL} target="_blank" rel="noreferrer">
+                  Todoist → Settings → Integrations → Developer
+                </a>
+                . It stays on this device: it is not synced or included in
+                backups, and is stored unencrypted, like other extension data.
+              </>
+            }
+          />
+          <div className="field">
+            <button
+              type="submit"
+              className="button"
+              disabled={!draft.trim() || busy}
+            >
+              Connect with API token
+            </button>
+          </div>
+        </form>
+      </details>
     </>
   );
 }
