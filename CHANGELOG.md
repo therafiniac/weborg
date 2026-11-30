@@ -3,6 +3,17 @@
 All notable changes to Weborg. Versions follow
 [Semantic Versioning](https://semver.org).
 
+## 0.2.5
+
+### Added
+
+- Edit and delete links and folders directly from Quick Links. The editor
+  includes an icon picker, and deletion asks for confirmation.
+
+### Fixed
+
+- Quick Links popovers and drag previews now follow the light theme.
+
 ## 0.2.4
 
 ### Added

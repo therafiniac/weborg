@@ -10,7 +10,7 @@ Free and open source. No accounts, no analytics, no tracking.
 
 [![MIT licence](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
-> **Status:** v0.2.4, an early public release. Install it locally from
+> **Status:** v0.2.5, an early public release. Install it locally from
 > the [latest release](https://github.com/therafiniac/weborg/releases/latest).
 > Chrome Web Store and Firefox Add-ons listings are coming soon.
 
@@ -135,6 +135,12 @@ npm run dev:firefox    # Firefox
 
 Built with [WXT](https://wxt.dev), React, TypeScript and Vitest. See
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how it fits together.
+
+### Rebuilding the Firefox Add-on
+
+The v0.2.5 archives were built on Fedora Linux 45 (x86_64) with Node.js
+24.20.0 and npm 11.19.0. From the extracted source archive, run `npm ci`
+and `npm run zip:firefox` to generate the add-on in `.output/`.
 
 ### Using a browser other than Chrome
 
