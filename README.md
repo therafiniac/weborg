@@ -10,7 +10,7 @@ Free and open source. No Weborg account, analytics, or tracking.
 
 [![MIT licence](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
-> **Status:** v0.2.6. Install Weborg from [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/weborg/)
+> **Current build:** v0.2.7. Install the published version from [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/weborg/)
 > or get a browser package from the [latest GitHub release](https://github.com/therafiniac/weborg/releases/latest).
 
 ## Features
