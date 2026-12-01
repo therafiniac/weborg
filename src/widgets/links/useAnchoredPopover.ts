@@ -59,6 +59,7 @@ export function useAnchoredPopover<
   }, [anchor, layoutKey]);
 
   useEffect(() => {
+    if (!anchor) return;
     focusRef.current?.focus();
 
     const onKeyDown = (event: KeyboardEvent) => {

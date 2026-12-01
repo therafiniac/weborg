@@ -2,7 +2,10 @@ import { Eye, EyeOff, RefreshCw } from "lucide-react";
 import { useState } from "react";
 
 import { useStorageItem } from "@/core/storage/useStorageItem";
+import { useHiddenContentPassword } from "@/core/security/hiddenContentPassword";
+import { useTabWidgetHidden } from "@/core/security/TabWidgetPrivacy";
 import { useTime } from "@/core/time/useTime";
+import HiddenItems from "@/ui/HiddenItems";
 import { PasswordPrompt } from "@/ui/PasswordFields";
 import type { WidgetProps } from "@/core/widgets/types";
 
@@ -10,10 +13,10 @@ import type { TodoistData } from ".";
 import AddTask, { AddedMessage, whereAdded, type AddedNotice } from "./AddTask";
 import { closeTask, deleteTask, type TodoistTask } from "./api";
 import { accountKey, type TodoistConnection } from "./connection";
-import { useShowPassword } from "./privacy";
 import { tokenItem } from "./storage";
 import TaskForm from "./TaskForm";
 import TaskRow from "./TaskRow";
+import TodoistAccount from "./TodoistAccount";
 import { useLabels, useProjects } from "./useProjects";
 import { useTasks } from "./useTasks";
 import ViewMenu from "./ViewMenu";
@@ -40,9 +43,10 @@ export default function Todoist(props: WidgetProps<TodoistData>) {
       {token ? (
         <TaskList key={accountKey(token)} token={token} {...props} />
       ) : (
-        <p className="todoist__message">
-          Connect Todoist in this widget's settings.
-        </p>
+        <>
+          <h2 className="todoist__title">Todoist</h2>
+          <TodoistAccount connection={token} />
+        </>
       )}
     </section>
   );
@@ -53,15 +57,19 @@ type Mode =
 
 function TaskList({
   token,
+  instance,
   data,
   setData,
 }: WidgetProps<TodoistData> & { token: TodoistConnection }) {
   const canWrite = typeof token === "string" || token.canWrite;
   const canDelete = typeof token === "string" || token.canDelete;
   // With hideOnOpen, each new tab starts hidden and showing is not saved
-  const [tabHidden, setTabHidden] = useState(true);
+  const [tabHidden, setTabHidden] = useTabWidgetHidden(
+    instance.id,
+    accountKey(token),
+  );
   const hidden = data.hideOnOpen ? tabHidden : data.hidden;
-  const showPassword = useShowPassword(data.showPassword);
+  const showPassword = useHiddenContentPassword();
   const [askingPassword, setAskingPassword] = useState(false);
 
   const {
@@ -170,7 +178,10 @@ function TaskList({
             disabled={loading}
             onClick={() => void reload()}
           >
-            <RefreshCw size={14} className={loading ? "todoist__spin" : ""} />
+            <RefreshCw
+              size={14}
+              className={loading ? "refresh-icon--loading" : undefined}
+            />
           </button>
         </span>
       </header>
@@ -189,18 +200,22 @@ function TaskList({
         askingPassword && showPassword ? (
           <PasswordPrompt
             record={showPassword}
-            label={
-              data.showPassword === "weborg"
-                ? "Weborg password"
-                : "Todoist password"
-            }
+            label="Hidden content password"
             submitLabel="Show tasks"
             variant="glass"
             onSuccess={reveal}
             onCancel={() => setAskingPassword(false)}
           />
         ) : (
-          <HiddenTasks count={tasks?.length ?? null} />
+          <HiddenItems
+            count={tasks?.length ?? null}
+            message={
+              tasks === null
+                ? "Tasks hidden."
+                : `${tasks.length} ${tasks.length === 1 ? "task" : "tasks"} hidden.`
+            }
+            className="todoist__message"
+          />
         )
       ) : tasks === null ? (
         loading && <p className="todoist__message">Loading…</p>
@@ -328,22 +343,5 @@ function TaskList({
         <AddedMessage notice={notice} />
       )}
     </>
-  );
-}
-
-/** Placeholder bars only: no task text is on the page while hidden. */
-function HiddenTasks({ count }: { count: number | null }) {
-  const bars = Math.min(count ?? 3, 3);
-  return (
-    <div className="todoist__hidden">
-      <p className="todoist__message">
-        {count === null
-          ? "Tasks hidden."
-          : `${count} ${count === 1 ? "task" : "tasks"} hidden.`}
-      </p>
-      {Array.from({ length: bars }, (_, index) => (
-        <span key={index} className="todoist__hidden-bar" aria-hidden="true" />
-      ))}
-    </div>
   );
 }

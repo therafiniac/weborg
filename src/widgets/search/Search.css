@@ -2,7 +2,10 @@
   position: relative;
   width: min(32rem, 90vw);
   /* Text follows the glass, not the background behind it */
-  color: var(--widget-colour, var(--glass-text));
+  color: var(
+    --widget-active-colour,
+    var(--widget-colour, var(--dashboard-custom-colour, var(--glass-text)))
+  );
   text-shadow: none;
 }
 

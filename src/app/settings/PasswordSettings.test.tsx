@@ -1,13 +1,16 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { fakeBrowser } from "wxt/testing/fake-browser";
+import { storage } from "wxt/utils/storage";
 
+import { hiddenContentPasswordItem } from "@/core/security/hiddenContentPassword";
 import {
   hashPassword,
   securityItem,
   verifyPassword,
 } from "@/core/security/password";
-import { settingsItem } from "@/core/storage/settings";
+import { defaultSettings, settingsItem } from "@/core/storage/settings";
+import { widgetDataKey } from "@/core/widgets/data";
 import App from "@/entrypoints/newtab/App";
 
 import PasswordSettings from "./PasswordSettings";
@@ -92,6 +95,105 @@ describe("Password settings", () => {
     expect(await securityItem.getValue()).toEqual({
       password: null,
       requireForUnlock: false,
+    });
+  });
+
+  it("sets, changes, and removes the shared password independently of the page lock", async () => {
+    const user = userEvent.setup();
+    await withPassword(true);
+    const weborg = await securityItem.getValue();
+    render(<PasswordSettings />);
+    const section = within(
+      screen.getByRole("region", {
+        name: "Hidden content password",
+      }),
+    );
+
+    await user.click(
+      await section.findByRole("button", {
+        name: "Set hidden content password",
+      }),
+    );
+    await user.type(section.getByLabelText("New password"), "shared");
+    await user.type(section.getByLabelText("Repeat the password"), "shared");
+    await user.click(
+      section.getByRole("button", { name: "Set hidden content password" }),
+    );
+    await section.findByText("Hidden content password set.");
+
+    await user.click(
+      section.getByRole("button", { name: "Change hidden content password" }),
+    );
+    await user.type(
+      section.getByLabelText("Current hidden content password"),
+      "shared{Enter}",
+    );
+    await user.type(await section.findByLabelText("New password"), "updated");
+    await user.type(section.getByLabelText("Repeat the password"), "updated");
+    await user.click(
+      section.getByRole("button", { name: "Change hidden content password" }),
+    );
+    await section.findByText("Hidden content password changed.");
+    const saved = await hiddenContentPasswordItem.getValue();
+    expect(
+      saved?.password && (await verifyPassword(saved.password, "updated")),
+    ).toBe(true);
+
+    await user.click(
+      section.getByRole("button", { name: "Remove hidden content password" }),
+    );
+    await user.type(
+      section.getByLabelText("Current hidden content password"),
+      "letmein{Enter}",
+    );
+    expect(await section.findByRole("alert")).toHaveTextContent(
+      "Wrong password.",
+    );
+    expect(await hiddenContentPasswordItem.getValue()).toEqual(saved);
+    await user.type(
+      section.getByLabelText("Current hidden content password"),
+      "updated{Enter}",
+    );
+    await section.findByText("Hidden content password removed.");
+    expect(await hiddenContentPasswordItem.getValue()).toEqual({
+      password: null,
+    });
+    expect(await securityItem.getValue()).toEqual(weborg);
+  });
+
+  it("keeps an existing task password across the upgrade and does not restore it after removal", async () => {
+    const user = userEvent.setup();
+    const widget = {
+      id: "todo",
+      type: "todoist",
+      position: "middle-centre" as const,
+      order: 0,
+      display: {},
+    };
+    const password = await hashPassword("existing", 1000);
+    await settingsItem.setValue({ ...defaultSettings, widgets: [widget] });
+    await storage.setItem(widgetDataKey(widget.id), {
+      showPassword: "separate",
+    });
+    await storage.setItem("local:todoist-password", password);
+    const { unmount } = render(<PasswordSettings />);
+
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Remove hidden content password",
+      }),
+    );
+    expect(await hiddenContentPasswordItem.getValue()).toEqual({ password });
+    await user.type(
+      screen.getByLabelText("Current hidden content password"),
+      "existing{Enter}",
+    );
+    await screen.findByText("Hidden content password removed.");
+    unmount();
+    render(<PasswordSettings />);
+    await screen.findByRole("button", { name: "Set hidden content password" });
+    expect(await hiddenContentPasswordItem.getValue()).toEqual({
+      password: null,
     });
   });
 });

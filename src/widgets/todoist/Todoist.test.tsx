@@ -6,18 +6,10 @@ import { todoistWidget } from ".";
 import * as api from "./api";
 import * as oauth from "./oauth";
 import { sessionItem } from "./connection";
-import {
-  hashPassword,
-  securityItem,
-  verifyPassword,
-} from "@/core/security/password";
+import { hiddenContentPasswordItem } from "@/core/security/hiddenContentPassword";
+import { hashPassword, securityItem } from "@/core/security/password";
 
-import {
-  cacheItem,
-  projectsItem,
-  todoistPasswordItem,
-  tokenItem,
-} from "./storage";
+import { cacheItem, projectsItem, tokenItem } from "./storage";
 import Todoist from "./Todoist";
 import { localDate } from "./views";
 import TodoistSettings from "./TodoistSettings";
@@ -236,10 +228,16 @@ describe("Todoist widget", () => {
   });
 
   it("asks to connect when there is no token", async () => {
+    vi.mocked(api.requestHostAccess).mockResolvedValueOnce(false);
     render(<Todoist instance={instance} data={data} setData={vi.fn()} />);
-    expect(
-      await screen.findByText(/Connect Todoist in this widget's settings/),
-    ).toBeInTheDocument();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Connect Todoist" }),
+    );
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Weborg needs permission",
+    );
+    await userEvent.click(screen.getByText("Use an API token instead"));
+    expect(screen.getByLabelText("Todoist API token")).toBeVisible();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -631,10 +629,13 @@ describe("Todoist widget", () => {
     expect(screen.queryByRole("form")).not.toBeInTheDocument();
   });
 
-  it("asks for the Weborg password before showing hidden tasks", async () => {
+  it("asks for the shared hidden content password before showing hidden tasks", async () => {
     await securityItem.setValue({
+      password: await hashPassword("dashboard", 1000),
+      requireForUnlock: true,
+    });
+    await hiddenContentPasswordItem.setValue({
       password: await hashPassword("letmein", 1000),
-      requireForUnlock: false,
     });
     server = fakeTodoist([task("1", "Private")]);
     fetchMock.mockImplementation(server.handler);
@@ -643,58 +644,30 @@ describe("Todoist widget", () => {
     render(
       <Todoist
         instance={instance}
-        data={{ ...data, hidden: true, showPassword: "weborg" }}
+        data={{ ...data, hidden: true }}
         setData={setData}
       />,
     );
 
     await screen.findByText("1 task hidden.");
-    await waitFor(async () =>
-      expect((await securityItem.getValue()).password).not.toBeNull(),
-    );
     await userEvent.click(screen.getByRole("button", { name: "Show tasks" }));
     await userEvent.type(
-      screen.getByLabelText("Weborg password"),
-      "guess{Enter}",
+      screen.getByLabelText("Hidden content password"),
+      "dashboard{Enter}",
     );
     expect(await screen.findByText("Wrong password.")).toBeInTheDocument();
     expect(setData).not.toHaveBeenCalled();
 
     await userEvent.type(
-      screen.getByLabelText("Weborg password"),
+      screen.getByLabelText("Hidden content password"),
       "letmein{Enter}",
     );
     await waitFor(() =>
       expect(setData).toHaveBeenCalledWith({
         ...data,
         hidden: false,
-        showPassword: "weborg",
       }),
     );
-  });
-
-  it("uses a separate Todoist password when chosen", async () => {
-    await todoistPasswordItem.setValue(await hashPassword("tasks!", 1000));
-    server = fakeTodoist([task("1", "Private")]);
-    fetchMock.mockImplementation(server.handler);
-    await tokenItem.setValue("tok");
-    render(
-      <Todoist
-        instance={instance}
-        data={{ ...data, hideOnOpen: true, showPassword: "separate" }}
-        setData={vi.fn()}
-      />,
-    );
-    await screen.findByText("1 task hidden.");
-    await waitFor(async () =>
-      expect(await todoistPasswordItem.getValue()).not.toBeNull(),
-    );
-    await userEvent.click(screen.getByRole("button", { name: "Show tasks" }));
-    await userEvent.type(
-      screen.getByLabelText("Todoist password"),
-      "tasks!{Enter}",
-    );
-    expect(await findTask("Private")).toBeInTheDocument();
   });
 
   it("switches views from the title and hides the project in a project view", async () => {
@@ -941,64 +914,6 @@ describe("Todoist settings", () => {
 
     expect(await screen.findByText(/needs permission/)).toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
-  });
-
-  it("sets a separate Todoist password", async () => {
-    const setData = vi.fn();
-    render(
-      <TodoistSettings
-        instance={instance}
-        data={{ ...data, showPassword: "separate" }}
-        setData={setData}
-      />,
-    );
-    await userEvent.type(
-      await screen.findByLabelText("New password"),
-      "tasks!",
-    );
-    await userEvent.type(
-      screen.getByLabelText("Repeat the password"),
-      "tasks!",
-    );
-    await userEvent.click(
-      screen.getByRole("button", { name: "Set Todoist password" }),
-    );
-
-    await waitFor(async () =>
-      expect(await todoistPasswordItem.getValue()).not.toBeNull(),
-    );
-    const record = await todoistPasswordItem.getValue();
-    expect(record && (await verifyPassword(record, "tasks!"))).toBe(true);
-  });
-
-  it("needs the current password to stop protecting hidden tasks", async () => {
-    await todoistPasswordItem.setValue(await hashPassword("tasks!", 1000));
-    const setData = vi.fn();
-    render(
-      <TodoistSettings
-        instance={instance}
-        data={{ ...data, showPassword: "separate" }}
-        setData={setData}
-      />,
-    );
-    const select = await screen.findByRole("combobox", {
-      name: "Password to show hidden tasks",
-    });
-    await waitFor(() =>
-      expect(
-        screen.getByRole("button", { name: "Change Todoist password" }),
-      ).toBeInTheDocument(),
-    );
-    await userEvent.selectOptions(select, "No password");
-    expect(setData).not.toHaveBeenCalled();
-
-    await userEvent.type(
-      screen.getByLabelText("Current Todoist password"),
-      "tasks!{Enter}",
-    );
-    await waitFor(() =>
-      expect(setData).toHaveBeenCalledWith({ ...data, showPassword: "none" }),
-    );
   });
 
   it("disconnects and clears cached tasks", async () => {

@@ -4,7 +4,7 @@ import { glassPreset, type LinkStyle } from "./style";
 
 /**
  * "auto": website icon when favicons are enabled, otherwise a letter badge.
- * "none": no icon. Any other value is a curated icon name (see icons.tsx).
+ * "none": no icon. Other values are curated icon names or uploaded PNG data.
  */
 export type IconChoice = string;
 
@@ -20,8 +20,8 @@ export interface Folder {
   kind: "folder";
   id: string;
   name: string;
-  /** Curated icon name; "folder" by default. */
-  icon: string;
+  /** Curated icon name or uploaded PNG data. Defaults to "folder". */
+  icon: IconChoice;
   /** One level only: folders never contain folders. */
   links: Link[];
 }

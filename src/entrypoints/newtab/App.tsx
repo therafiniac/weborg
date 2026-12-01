@@ -21,7 +21,11 @@ import {
   settingsItem,
   type Settings,
 } from "@/core/storage/settings";
-import { useApplyTheme, useResolvedTheme } from "@/core/appearance/theme";
+import {
+  useApplyTheme,
+  usePageTextColours,
+  useResolvedTheme,
+} from "@/core/appearance/theme";
 import { useStorageItem } from "@/core/storage/useStorageItem";
 import { widgets } from "@/widgets";
 
@@ -41,16 +45,13 @@ export default function App() {
     wasOpen.current = settingsOpen;
   }, [settingsOpen]);
 
-  const theme = useResolvedTheme(
-    stored === undefined
-      ? "system"
-      : normalizeSettings(stored).appearance.theme,
-  );
+  const settings = normalizeSettings(stored);
+  const theme = useResolvedTheme(settings.appearance.theme);
   useApplyTheme(theme);
+  usePageTextColours(settings.appearance);
 
   // Render nothing until settings load, to avoid flashing defaults
   if (stored === undefined || storedBackground === undefined) return null;
-  const settings = normalizeSettings(stored);
   const background = normalizeBackground(storedBackground);
 
   const saveSettings = (next: Settings) => {

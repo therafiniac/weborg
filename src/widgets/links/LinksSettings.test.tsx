@@ -1,4 +1,10 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { fakeBrowser } from "wxt/testing/fake-browser";
@@ -219,6 +225,12 @@ describe("Quick Links settings", () => {
         name: "New folder",
       });
       expect(screen.getByLabelText("Folder name")).toHaveValue("New folder");
+      expect(screen.getByRole("button", { name: "Upload icon" })).toBeVisible();
+      await user.click(screen.getByRole("button", { name: "Icon library" }));
+      const icon = screen.getByRole("radio", { name: "Briefcase" });
+      expect(icon.closest("label")?.querySelector("svg")).toBeInTheDocument();
+      await user.click(icon);
+      expect(latest().items.at(-1)).toMatchObject({ icon: "briefcase" });
     });
   });
 
@@ -237,6 +249,26 @@ describe("Quick Links settings", () => {
     await user.click(screen.getByRole("tab", { name: "Style" }));
     await user.click(screen.getByRole("button", { name: "Plain" }));
     expect(latest().style.mode).toBe("plain");
+
+    await user.click(screen.getByText("Text and icons"));
+    fireEvent.change(screen.getByLabelText("Hover text colour"), {
+      target: { value: "#12ab34" },
+    });
+    fireEvent.change(screen.getByLabelText("Text colour"), {
+      target: { value: "#456789" },
+    });
+    expect(latest().style).toMatchObject({
+      textColour: "#456789",
+      textHoverColour: "#12ab34",
+    });
+    await user.click(
+      screen.getByRole("button", { name: "Reset hover text colour" }),
+    );
+    expect(latest().style.textHoverColour).toBeUndefined();
+    expect(latest().style.textColour).toBe("#456789");
+    await user.click(screen.getByRole("button", { name: "Reset link style" }));
+    expect(latest().style).toEqual(glassPreset);
+    expect(latest().layout).toBe("tabs");
   });
 });
 

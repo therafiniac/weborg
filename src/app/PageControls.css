@@ -11,7 +11,7 @@
   align-items: center;
   gap: 0.25rem;
   padding: 2rem 1rem 1rem 3rem;
-  color: var(--dashboard-text, var(--backdrop-text));
+  color: var(--dashboard-custom-colour, var(--backdrop-text));
   opacity: 0;
   transition: opacity 0.2s ease;
 }
@@ -50,6 +50,7 @@
 .page-controls__button:focus-visible {
   opacity: 1;
   background: rgb(127 127 127 / 0.2);
+  color: var(--dashboard-hover-colour, inherit);
 }
 
 /* Active toggles stay visible so the state is obvious at a glance */

@@ -1,0 +1,131 @@
+.weather-widget {
+  --weather-ink: var(
+    --widget-active-colour,
+    var(--widget-colour, var(--dashboard-custom-colour, var(--glass-text)))
+  );
+  display: grid;
+  gap: 0.6rem;
+  width: min(19rem, calc(100vw - 3rem));
+  max-width: 100%;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--glass-border);
+  border-radius: 0.8rem;
+  background: var(--glass-bg);
+  color: var(--weather-ink);
+  text-align: start;
+  text-shadow: none;
+  font-size: 0.875rem;
+  backdrop-filter: blur(12px);
+}
+
+.weather-widget h2,
+.weather-widget p {
+  margin: 0;
+}
+
+.weather-widget h2 {
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.weather-widget p.weather-widget__location {
+  margin-top: -0.5rem;
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+
+.weather-widget__current,
+.weather-widget__temperature {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.weather-widget__current {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding-block: 0.25rem;
+}
+
+.weather-widget__temperature strong {
+  font-size: 1.85rem;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+
+.weather-widget__condition {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.weather-widget__condition span {
+  font-size: 0.75rem;
+}
+
+.weather-widget__forecast {
+  border-top: 1px solid var(--glass-border);
+  padding-top: 0.5rem;
+}
+
+.weather-widget__forecast summary {
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.weather-widget__forecast ul,
+.weather-city-results {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 0;
+}
+
+.weather-widget__forecast li {
+  display: grid;
+  grid-template-columns: minmax(3rem, 1fr) 1.25rem 2.75rem 4.25rem;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 1.55rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.weather-widget__rain,
+.weather-widget__range {
+  text-align: end;
+}
+
+.weather-widget__range {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.45rem;
+}
+
+.weather-widget__range span {
+  opacity: 0.75;
+}
+
+.weather-widget__credit {
+  width: fit-content;
+  color: inherit;
+  font-size: 0.72rem;
+  text-underline-offset: 0.15em;
+}
+
+.weather-city-results {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.weather-city-settings__saved {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.weather-city-results .button {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: start;
+}

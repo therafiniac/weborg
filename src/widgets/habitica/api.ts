@@ -1,7 +1,6 @@
 import { isRecord } from "@/core/storage/guards";
 
 export const HABITICA_ORIGIN = "https://habitica.com/*";
-export const HABITICA_TASKS_URL = "https://habitica.com/";
 export const HABITICA_SETTINGS_URL =
   "https://habitica.com/user/settings/siteData";
 
@@ -26,6 +25,7 @@ export interface HabiticaTask {
   text: string;
   kind: HabiticaKind;
   completed: boolean;
+  dueToday: boolean;
   up: boolean;
   down: boolean;
 }
@@ -74,7 +74,9 @@ async function request(
 }
 
 export async function fetchHabiticaTasks(account: HabiticaAccount) {
-  const { data } = await request(account, "/tasks/user", "GET");
+  // Ask Habitica to recalculate due dates using the account's day-start settings.
+  const query = new URLSearchParams({ dueDate: new Date().toISOString() });
+  const { data } = await request(account, `/tasks/user?${query}`, "GET");
   if (!Array.isArray(data))
     throw new Error("Habitica did not return a task list.");
 
@@ -94,6 +96,7 @@ export async function fetchHabiticaTasks(account: HabiticaAccount) {
         text,
         kind: type,
         completed: value.completed === true,
+        dueToday: value.isDue === true,
         up: value.up !== false,
         down: value.down !== false,
       },

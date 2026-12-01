@@ -3,6 +3,27 @@
 All notable changes to Weborg. Versions follow
 [Semantic Versioning](https://semver.org).
 
+## 0.2.7
+
+### Added
+
+- Google Calendar supports multiple private iCal feeds in Month, Week, Day,
+  and Agenda views. Choose each calendar's colour and visibility, resize the
+  widget, or reset its display to defaults.
+- Add a Weather widget for current conditions and a seven-day forecast. The
+  separate Weather background follows the same city's conditions and daylight.
+- One optional password protects hidden widget content. Carousel positions can
+  remember their last widget.
+- Quick Links shows previews in its icon library and supports uploading icons
+  when creating or editing folders.
+
+### Changed
+
+- Connect Todoist or Habitica directly from the dashboard.
+- Habitica shows the Dailies scheduled for today, including completed items.
+  It remembers the last task tab and gives colour-coded scoring feedback.
+- Custom text colours now offer hover colours and a reset option.
+
 ## 0.2.6
 
 ### Added

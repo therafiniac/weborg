@@ -50,6 +50,7 @@ export function TextField({
   type = "text",
   hint,
   invalid,
+  disabled,
 }: {
   label: string;
   value: string;
@@ -58,6 +59,7 @@ export function TextField({
   type?: "text" | "url" | "search" | "password";
   hint?: ReactNode;
   invalid?: boolean;
+  disabled?: boolean;
 }) {
   const id = useId();
   const hintId = useId();
@@ -69,6 +71,7 @@ export function TextField({
         type={type}
         value={value}
         placeholder={placeholder}
+        disabled={disabled}
         aria-invalid={invalid || undefined}
         aria-describedby={hint ? hintId : undefined}
         onChange={(event) => onChange(event.target.value)}
@@ -85,10 +88,12 @@ export function TextField({
 export function CheckboxField({
   label,
   checked,
+  disabled,
   onChange,
 }: {
   label: string;
   checked: boolean;
+  disabled?: boolean;
   onChange: (checked: boolean) => void;
 }) {
   const id = useId();
@@ -98,6 +103,7 @@ export function CheckboxField({
         id={id}
         type="checkbox"
         checked={checked}
+        disabled={disabled}
         onChange={(event) => onChange(event.target.checked)}
       />
       <label htmlFor={id}>{label}</label>
@@ -142,30 +148,7 @@ export function RangeField({
   );
 }
 
-export function ColourField({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  const id = useId();
-  return (
-    <div className="field field--inline">
-      <label htmlFor={id}>{label}</label>
-      <input
-        id={id}
-        type="color"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      />
-    </div>
-  );
-}
-
-/** Colour picker that can be cleared back to an inherited value. */
+/** Colour picker with a reset to the supplied default or inherited value. */
 export function OptionalColourField({
   label,
   value,
@@ -181,8 +164,8 @@ export function OptionalColourField({
   const id = useId();
   return (
     <div className="field field--inline">
-      <label htmlFor={id}>
-        {label}{" "}
+      <div className="field__colour-label">
+        <label htmlFor={id}>{label}</label>
         {value ? (
           <button
             type="button"
@@ -195,7 +178,7 @@ export function OptionalColourField({
         ) : (
           <span className="hint">(default)</span>
         )}
-      </label>
+      </div>
       <input
         id={id}
         type="color"

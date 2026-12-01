@@ -97,33 +97,38 @@ export default function TileActions({
   );
 }
 
-function TileEditor({
+export function TileEditor({
   item,
   title,
+  create = false,
   onSave,
   onClose,
 }: {
   item: Item;
   title: string;
+  create?: boolean;
   onSave: (patch: TilePatch) => void;
   onClose: () => void;
 }) {
   const [name, setName] = useState(item.name);
   const [icon, setIcon] = useState(item.icon);
+  const [uploading, setUploading] = useState(false);
   const [url, setUrl] = useState(item.kind === "link" ? item.url : "");
   const [submitted, setSubmitted] = useState(false);
   const link = item.kind === "link";
   const address = link ? normalizeUrl(url) : null;
   const invalid = submitted && link && !address;
+  const confirmDisabled = uploading || (create && !name.trim());
 
   return (
     <TileDialog
       title={title}
-      confirmLabel="Save"
+      confirmLabel={create ? "Create" : "Save"}
+      confirmDisabled={confirmDisabled}
       onClose={onClose}
       onConfirm={(dismiss) => {
         setSubmitted(true);
-        if (link && !address) return;
+        if (confirmDisabled || (link && !address)) return;
         dismiss();
         onSave({
           name: name.trim(),
@@ -147,7 +152,12 @@ function TileEditor({
         onChange={setName}
         placeholder={link ? hostname(url) : "Folder"}
       />
-      <IconPicker value={icon} onChange={setIcon} includeSpecial={link} />
+      <IconPicker
+        value={icon}
+        onChange={setIcon}
+        includeSpecial={link}
+        onBusyChange={setUploading}
+      />
     </TileDialog>
   );
 }
@@ -158,6 +168,7 @@ function TileDialog({
   onConfirm,
   onClose,
   danger = false,
+  confirmDisabled = false,
   children,
 }: {
   title: string;
@@ -165,6 +176,7 @@ function TileDialog({
   onConfirm: (dismiss: () => void) => void;
   onClose: () => void;
   danger?: boolean;
+  confirmDisabled?: boolean;
   children: ReactNode;
 }) {
   const titleId = useId();
@@ -211,6 +223,7 @@ function TileDialog({
           </button>
           <button
             type="submit"
+            disabled={confirmDisabled}
             className={`button ${danger ? "links__dialog-confirm-delete" : "button--primary"}`}
           >
             {confirmLabel}

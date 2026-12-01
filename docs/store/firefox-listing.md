@@ -26,14 +26,16 @@ Copy for the AMO submission form. Keep in sync with the README.
 > up without writing code.
 >
 > • Widgets you place anywhere: clock, greeting, search, quick links,
-> notes, text, Todoist and Habitica
+> notes, text, Todoist, Habitica, Google Calendar and Weather
 > • Stack widgets or switch between them with a carousel at any position
 > • Quick links as tiles or plain links, with folders, tabs, drag to
 > reorder and number keys 1–9
 > • Todoist: sign in to see, add, edit, complete and delete tasks, with Todoist's
 > views (Inbox, Today, Next 7 days, Upcoming, projects, labels) and Quick
 > Add syntax
-> • Habitica: check off Dailies and To-Dos and score Habits
+> • Habitica: see today's Dailies, check off To-Dos and score Habits
+> • Google Calendar: see events from multiple private iCal feeds
+> • Weather: check a seven-day forecast or use a background that follows the weather
 > • Light, dark or system theme, with a one-click switch
 > • Dynamic backgrounds that change with the theme, plus colours, gradients
 > or your own images (one per theme if you like)
@@ -45,7 +47,7 @@ Copy for the AMO submission form. Keep in sync with the README.
 > Privacy: Weborg has no account system or analytics.
 > Weborg only contacts another site for features you turn on: your search
 > engine when you search, website icons (optional, off by default) and
-> Todoist or Habitica when you connect the corresponding widget.
+> Todoist, Habitica, Google Calendar or Open-Meteo when you set up the corresponding feature.
 >
 > Open source (MIT): https://github.com/therafiniac/weborg
 
@@ -81,6 +83,10 @@ Copy for the AMO submission form. Keep in sync with the README.
 >   You can also connect with a personal API token.
 > - Habitica: after you choose to connect, your User ID, API token and
 >   task actions are sent to habitica.com.
+> - Google Calendar: Weborg fetches events directly from the private iCal links
+>   you add. Links and cached events stay on the device and are excluded from backups.
+> - Weather: Open-Meteo receives your city search and the chosen city's
+>   coordinates. Weborg stores the city and cached forecast locally.
 >
 > Optional passwords are stored only as salted one-way hashes on your
 > device. Removing the extension deletes all of its data.
@@ -110,5 +116,10 @@ Copy for the AMO submission form. Keep in sync with the README.
 >   host permission and `authenticationInfo` consent are requested when
 >   the user connects each widget. Habitica requires the test account's
 >   User ID and API token from its settings.
+> - Google Calendar requests optional access when you add a private Google
+>   iCal link. It reads events and does not modify the calendar.
+> - The Weather widget and Weather background share one forecast. Searching for
+>   a city requests optional Open-Meteo access and Firefox's `locationInfo`
+>   consent. Weborg uses the chosen city without requesting device location.
 > - Optional passwords use PBKDF2-SHA256 (600,000 iterations) via Web
 >   Crypto, stored locally.

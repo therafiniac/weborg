@@ -1,12 +1,14 @@
 .notes {
-  color: var(--widget-colour, var(--glass-text));
   text-shadow: none;
   display: block;
   padding: 0.85rem 1rem;
   border: 1px solid var(--glass-border);
   border-radius: 0.75rem;
   background: var(--glass-bg);
-  color: inherit;
+  color: var(
+    --widget-active-colour,
+    var(--widget-colour, var(--dashboard-custom-colour, inherit))
+  );
   font: inherit;
   font-size: 0.95rem;
   line-height: 1.5;

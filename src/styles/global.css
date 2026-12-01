@@ -27,6 +27,7 @@
   --popover-bg: rgb(17 17 27 / 0.88);
   --popover-bg-solid: rgb(17 17 27 / 0.96);
   --on-glass-danger: #ff7066;
+  --on-glass-success: #a6e3a1;
   /* Default link tiles: background and border as RGB, used with opacity */
   --tile-rgb: 30 30 46;
   --tile-border-rgb: 205 214 244;
@@ -67,6 +68,7 @@
   --popover-bg: rgb(255 255 255 / 0.88);
   --popover-bg-solid: rgb(255 255 255 / 0.97);
   --on-glass-danger: #c0392b;
+  --on-glass-success: #1d602b;
   --tile-rgb: 255 255 255;
   --tile-border-rgb: 31 35 53;
   --tile-text: #1f2335;
