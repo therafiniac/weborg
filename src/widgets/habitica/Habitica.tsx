@@ -10,11 +10,11 @@ import {
 import { useEffect, useState } from "react";
 
 import { useStorageItem } from "@/core/storage/useStorageItem";
+import { useHiddenContentPassword } from "@/core/security/hiddenContentPassword";
 import type { WidgetProps } from "@/core/widgets/types";
 import HiddenItems from "@/ui/HiddenItems";
 import SegmentedControl from "@/ui/SegmentedControl";
 import { PasswordPrompt } from "@/ui/PasswordFields";
-import { useShowPassword } from "@/ui/TaskPasswordSettings";
 
 import { visibleHabiticaViews, type HabiticaData } from ".";
 import {
@@ -26,7 +26,7 @@ import {
   type HabiticaTask,
   type ScoreDirection,
 } from "./api";
-import { habiticaAccountItem, habiticaPasswordItem } from "./storage";
+import { habiticaAccountItem } from "./storage";
 import "./Habitica.css";
 
 const hiddenItemNames = {
@@ -85,7 +85,7 @@ function HabiticaTasks({
   const [tabHidden, setTabHidden] = useState(true);
   const [askingPassword, setAskingPassword] = useState(false);
   const hidden = data.hideOnOpen ? tabHidden : data.hidden;
-  const password = useShowPassword(data.showPassword, habiticaPasswordItem);
+  const password = useHiddenContentPassword();
   const setHidden = (value: boolean) => {
     if (data.hideOnOpen) setTabHidden(value);
     else setData({ ...data, hidden: value });
@@ -236,11 +236,7 @@ function HabiticaTasks({
         askingPassword && password ? (
           <PasswordPrompt
             record={password}
-            label={
-              data.showPassword === "weborg"
-                ? "Weborg password"
-                : "Habitica password"
-            }
+            label="Hidden content password"
             submitLabel="Show Habitica content"
             variant="glass"
             onSuccess={reveal}

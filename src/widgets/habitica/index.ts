@@ -1,5 +1,4 @@
 import { defineWidget } from "@/core/widgets/types";
-import type { ShowPassword } from "@/ui/TaskPasswordSettings";
 
 import type { HabiticaKind } from "./api";
 import Habitica from "./Habitica";
@@ -11,7 +10,6 @@ export interface HabiticaData {
   hiddenViews: HabiticaKind[];
   hidden: boolean;
   hideOnOpen: boolean;
-  showPassword: ShowPassword;
 }
 
 export const habiticaViews = [
@@ -38,7 +36,6 @@ export const habiticaWidget = defineWidget<HabiticaData>({
     hiddenViews: [],
     hidden: false,
     hideOnOpen: false,
-    showPassword: "none",
   },
   Component: Habitica,
   Settings: HabiticaSettings,

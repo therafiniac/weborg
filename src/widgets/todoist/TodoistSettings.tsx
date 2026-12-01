@@ -13,7 +13,6 @@ import {
   TodoistError,
   TOKEN_SETTINGS_URL,
 } from "./api";
-import { ShowPasswordSettings } from "./privacy";
 import { signInToTodoist } from "./oauth";
 import { useLabels, useProjects } from "./useProjects";
 import { viewChoices } from "./ViewMenu";
@@ -44,7 +43,6 @@ export default function TodoistSettings({
         checked={data.hideOnOpen}
         onChange={(hideOnOpen) => setData({ ...data, hideOnOpen })}
       />
-      <ShowPasswordSettings data={data} setData={setData} />
       <RangeField
         label="Tasks shown"
         min={3}

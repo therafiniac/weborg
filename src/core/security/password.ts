@@ -4,7 +4,7 @@ import { isRecord } from "@/core/storage/guards";
 
 /**
  * Optional passwords that keep casual onlookers out (page unlock, hidden
- * Todoist tasks). Only a salted PBKDF2 hash is stored, on this device.
+ * widget content). Only a salted PBKDF2 hash is stored, on this device.
  * This is not encryption: anyone with the computer can still reach the
  * data some other way, and the UI says so.
  */

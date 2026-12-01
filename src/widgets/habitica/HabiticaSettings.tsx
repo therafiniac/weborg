@@ -3,7 +3,6 @@ import { useState } from "react";
 import { useStorageItem } from "@/core/storage/useStorageItem";
 import { requestIntegrationAccess } from "@/core/widgets/integrationAccess";
 import { CheckboxField, RangeField, SelectField, TextField } from "@/ui/fields";
-import { TaskPasswordSettings } from "@/ui/TaskPasswordSettings";
 import type { WidgetSettingsProps } from "@/core/widgets/types";
 
 import {
@@ -12,7 +11,7 @@ import {
   HABITICA_ORIGIN,
   HABITICA_SETTINGS_URL,
 } from "./api";
-import { habiticaAccountItem, habiticaPasswordItem } from "./storage";
+import { habiticaAccountItem } from "./storage";
 import { habiticaViews, visibleHabiticaViews, type HabiticaData } from ".";
 
 export default function HabiticaSettings({
@@ -173,12 +172,6 @@ export default function HabiticaSettings({
         label="Hide Habitica content when a new tab opens"
         checked={data.hideOnOpen}
         onChange={(hideOnOpen) => setData({ ...data, hideOnOpen })}
-      />
-      <TaskPasswordSettings
-        mode={data.showPassword}
-        service="Habitica"
-        item={habiticaPasswordItem}
-        onChange={(showPassword) => setData({ ...data, showPassword })}
       />
       <RangeField
         label="Tasks shown"

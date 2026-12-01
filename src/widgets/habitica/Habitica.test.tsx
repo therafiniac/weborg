@@ -1,12 +1,13 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { fakeBrowser } from "wxt/testing/fake-browser";
+import { hiddenContentPasswordItem } from "@/core/security/hiddenContentPassword";
 import { hashPassword } from "@/core/security/password";
 
 import { habiticaWidget } from ".";
 import Habitica from "./Habitica";
 import HabiticaSettings from "./HabiticaSettings";
-import { habiticaAccountItem, habiticaPasswordItem } from "./storage";
+import { habiticaAccountItem } from "./storage";
 
 vi.hoisted(() => {
   vi.stubEnv("WXT_HABITICA_CREATOR_ID", "11111111-1111-4111-8111-111111111111");
@@ -34,14 +35,15 @@ it("hides task content on open and restores it after unlocking a permitted tab",
     vi.fn(() => response),
   );
   await habiticaAccountItem.setValue({ userId: "demo", token: "demo-token" });
-  await habiticaPasswordItem.setValue(await hashPassword("private", 1000));
+  await hiddenContentPasswordItem.setValue({
+    password: await hashPassword("private", 1000),
+  });
   render(
     <Habitica
       instance={instance}
       data={{
         ...habiticaWidget.defaultData,
         hideOnOpen: true,
-        showPassword: "separate",
         hiddenViews: ["daily"],
       }}
       setData={vi.fn()}
@@ -69,7 +71,7 @@ it("hides task content on open and restores it after unlocking a permitted tab",
   await user.click(
     widget.getByRole("button", { name: "Show Habitica content" }),
   );
-  const password = await widget.findByLabelText("Habitica password");
+  const password = await widget.findByLabelText("Hidden content password");
   await user.type(password, "private");
   await user.click(
     within(password.closest("form")!).getByRole("button", {

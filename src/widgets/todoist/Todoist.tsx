@@ -2,6 +2,7 @@ import { Eye, EyeOff, RefreshCw } from "lucide-react";
 import { useState } from "react";
 
 import { useStorageItem } from "@/core/storage/useStorageItem";
+import { useHiddenContentPassword } from "@/core/security/hiddenContentPassword";
 import { useTime } from "@/core/time/useTime";
 import HiddenItems from "@/ui/HiddenItems";
 import { PasswordPrompt } from "@/ui/PasswordFields";
@@ -11,7 +12,6 @@ import type { TodoistData } from ".";
 import AddTask, { AddedMessage, whereAdded, type AddedNotice } from "./AddTask";
 import { closeTask, deleteTask, type TodoistTask } from "./api";
 import { accountKey, type TodoistConnection } from "./connection";
-import { useShowPassword } from "./privacy";
 import { tokenItem } from "./storage";
 import TaskForm from "./TaskForm";
 import TaskRow from "./TaskRow";
@@ -62,7 +62,7 @@ function TaskList({
   // With hideOnOpen, each new tab starts hidden and showing is not saved
   const [tabHidden, setTabHidden] = useState(true);
   const hidden = data.hideOnOpen ? tabHidden : data.hidden;
-  const showPassword = useShowPassword(data.showPassword);
+  const showPassword = useHiddenContentPassword();
   const [askingPassword, setAskingPassword] = useState(false);
 
   const {
@@ -190,11 +190,7 @@ function TaskList({
         askingPassword && showPassword ? (
           <PasswordPrompt
             record={showPassword}
-            label={
-              data.showPassword === "weborg"
-                ? "Weborg password"
-                : "Todoist password"
-            }
+            label="Hidden content password"
             submitLabel="Show tasks"
             variant="glass"
             onSuccess={reveal}
