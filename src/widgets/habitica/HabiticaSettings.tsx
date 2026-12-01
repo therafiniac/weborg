@@ -2,7 +2,8 @@ import { useState } from "react";
 
 import { useStorageItem } from "@/core/storage/useStorageItem";
 import { requestIntegrationAccess } from "@/core/widgets/integrationAccess";
-import { RangeField, SelectField, TextField } from "@/ui/fields";
+import { CheckboxField, RangeField, SelectField, TextField } from "@/ui/fields";
+import { TaskPasswordSettings } from "@/ui/TaskPasswordSettings";
 import type { WidgetSettingsProps } from "@/core/widgets/types";
 
 import {
@@ -11,8 +12,8 @@ import {
   HABITICA_ORIGIN,
   HABITICA_SETTINGS_URL,
 } from "./api";
-import { habiticaAccountItem } from "./storage";
-import { habiticaViews, type HabiticaData } from ".";
+import { habiticaAccountItem, habiticaPasswordItem } from "./storage";
+import { habiticaViews, visibleHabiticaViews, type HabiticaData } from ".";
 
 export default function HabiticaSettings({
   data,
@@ -23,6 +24,9 @@ export default function HabiticaSettings({
   const [token, setToken] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const visibleViews = visibleHabiticaViews(data.hiddenViews);
+  const defaultView =
+    visibleViews.find(({ value }) => value === data.view) ?? visibleViews[0]!;
 
   const connect = async () => {
     const credentials = { userId: userId.trim(), token: token.trim() };
@@ -133,9 +137,48 @@ export default function HabiticaSettings({
       )}
       <SelectField
         label="Default view"
-        options={habiticaViews}
-        value={data.view}
+        options={visibleViews}
+        value={defaultView.value}
         onChange={(view) => setData({ ...data, view })}
+      />
+      <fieldset className="habitica-settings__tabs">
+        <legend>Visible tabs</legend>
+        {habiticaViews.map(({ value, label }) => {
+          const checked = visibleViews.some((option) => option.value === value);
+          return (
+            <CheckboxField
+              key={value}
+              label={label}
+              checked={checked}
+              disabled={checked && visibleViews.length === 1}
+              onChange={(show) => {
+                const next = new Set(
+                  visibleViews.map((option) => option.value),
+                );
+                if (show) next.add(value);
+                else next.delete(value);
+                const hiddenViews = habiticaViews
+                  .filter((option) => !next.has(option.value))
+                  .map((option) => option.value);
+                const view = next.has(defaultView.value)
+                  ? defaultView.value
+                  : visibleHabiticaViews(hiddenViews)[0]!.value;
+                setData({ ...data, view, hiddenViews });
+              }}
+            />
+          );
+        })}
+      </fieldset>
+      <CheckboxField
+        label="Hide tasks when a new tab opens"
+        checked={data.hideOnOpen}
+        onChange={(hideOnOpen) => setData({ ...data, hideOnOpen })}
+      />
+      <TaskPasswordSettings
+        mode={data.showPassword}
+        service="Habitica"
+        item={habiticaPasswordItem}
+        onChange={(showPassword) => setData({ ...data, showPassword })}
       />
       <RangeField
         label="Tasks shown"

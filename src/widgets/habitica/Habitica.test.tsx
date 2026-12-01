@@ -1,11 +1,12 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { fakeBrowser } from "wxt/testing/fake-browser";
+import { hashPassword } from "@/core/security/password";
 
 import { habiticaWidget } from ".";
 import Habitica from "./Habitica";
 import HabiticaSettings from "./HabiticaSettings";
-import { habiticaAccountItem } from "./storage";
+import { habiticaAccountItem, habiticaPasswordItem } from "./storage";
 
 vi.hoisted(() => {
   vi.stubEnv("WXT_HABITICA_CREATOR_ID", "11111111-1111-4111-8111-111111111111");
@@ -20,6 +21,53 @@ const instance = {
 };
 
 afterEach(() => vi.unstubAllGlobals());
+
+it("hides task content on open and restores it after unlocking a permitted tab", async () => {
+  fakeBrowser.reset();
+  const user = userEvent.setup();
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () =>
+      Response.json({
+        success: true,
+        data: [
+          { id: "todo", type: "todo", text: "Private task", completed: false },
+        ],
+      }),
+    ),
+  );
+  await habiticaAccountItem.setValue({ userId: "demo", token: "demo-token" });
+  await habiticaPasswordItem.setValue(await hashPassword("private", 1000));
+  render(
+    <Habitica
+      instance={instance}
+      data={{
+        ...habiticaWidget.defaultData,
+        hideOnOpen: true,
+        showPassword: "separate",
+        hiddenViews: ["daily", "habit"],
+      }}
+      setData={vi.fn()}
+    />,
+  );
+  const widget = within(
+    await screen.findByRole("region", { name: "Habitica tasks" }),
+  );
+  expect(widget.queryByText("Private task")).toBeNull();
+  await user.click(widget.getByRole("button", { name: "Show tasks" }));
+  const password = await widget.findByLabelText("Habitica password");
+  await user.type(password, "private");
+  await user.click(
+    within(password.closest("form")!).getByRole("button", {
+      name: "Show tasks",
+    }),
+  );
+  expect(await widget.findByText("Private task")).toBeInTheDocument();
+  expect(widget.getAllByRole("radio")).toHaveLength(1);
+  expect(widget.getByRole("radio", { name: "To-Dos" })).toBeChecked();
+  await user.click(widget.getByRole("button", { name: "Hide tasks" }));
+  expect(widget.queryByText("Private task")).toBeNull();
+});
 
 it("asks for site access and verifies credentials before connecting", async () => {
   fakeBrowser.reset();

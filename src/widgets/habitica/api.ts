@@ -1,7 +1,6 @@
 import { isRecord } from "@/core/storage/guards";
 
 export const HABITICA_ORIGIN = "https://habitica.com/*";
-export const HABITICA_TASKS_URL = "https://habitica.com/";
 export const HABITICA_SETTINGS_URL =
   "https://habitica.com/user/settings/siteData";
 

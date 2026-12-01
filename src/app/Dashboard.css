@@ -27,7 +27,7 @@
   display: flex;
   align-items: center;
   max-width: 100%;
-  padding: 2px 3px;
+  padding: 1px 2px;
   border: 1px solid var(--glass-border);
   border-radius: 999px;
   background: var(--glass-bg);
@@ -41,8 +41,8 @@
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  width: 36px;
-  height: 34px;
+  width: 30px;
+  height: 26px;
   padding: 0;
   border: 0;
   border-radius: 999px;

@@ -1,7 +1,8 @@
 import {
   Check,
   Circle,
-  ExternalLink,
+  Eye,
+  EyeOff,
   Minus,
   Plus,
   RefreshCw,
@@ -11,29 +12,35 @@ import { useEffect, useState } from "react";
 import { useStorageItem } from "@/core/storage/useStorageItem";
 import type { WidgetProps } from "@/core/widgets/types";
 import SegmentedControl from "@/ui/SegmentedControl";
+import { PasswordPrompt } from "@/ui/PasswordFields";
+import { useShowPassword } from "@/ui/TaskPasswordSettings";
 
-import { habiticaViews, type HabiticaData } from ".";
+import { visibleHabiticaViews, type HabiticaData } from ".";
 import {
   fetchHabiticaTasks,
   habiticaAvailable,
-  HABITICA_TASKS_URL,
   scoreHabiticaTask,
   type HabiticaAccount,
   type HabiticaKind,
   type HabiticaTask,
   type ScoreDirection,
 } from "./api";
-import { habiticaAccountItem } from "./storage";
+import { habiticaAccountItem, habiticaPasswordItem } from "./storage";
 import "./Habitica.css";
 
-export default function Habitica({ data }: WidgetProps<HabiticaData>) {
+export default function Habitica({ data, setData }: WidgetProps<HabiticaData>) {
   const [account] = useStorageItem(habiticaAccountItem);
   if (account === undefined) return null;
 
   return (
     <section className="habitica" aria-label="Habitica tasks">
       {account && habiticaAvailable ? (
-        <HabiticaTasks key={account.userId} account={account} data={data} />
+        <HabiticaTasks
+          key={account.userId}
+          account={account}
+          data={data}
+          setData={setData}
+        />
       ) : (
         <>
           <h2>Habitica</h2>
@@ -51,9 +58,11 @@ export default function Habitica({ data }: WidgetProps<HabiticaData>) {
 function HabiticaTasks({
   account,
   data,
+  setData,
 }: {
   account: HabiticaAccount;
   data: HabiticaData;
+  setData: (data: HabiticaData) => void;
 }) {
   const [view, setView] = useState<HabiticaKind | null>(null);
   const [tasks, setTasks] = useState<HabiticaTask[] | null>(null);
@@ -62,6 +71,28 @@ function HabiticaTasks({
   const [scoring, setScoring] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [tabHidden, setTabHidden] = useState(true);
+  const [askingPassword, setAskingPassword] = useState(false);
+  const hidden = data.hideOnOpen ? tabHidden : data.hidden;
+  const password = useShowPassword(data.showPassword, habiticaPasswordItem);
+  const setHidden = (value: boolean) => {
+    if (data.hideOnOpen) setTabHidden(value);
+    else setData({ ...data, hidden: value });
+  };
+  const reveal = () => {
+    setAskingPassword(false);
+    setHidden(false);
+  };
+  const toggleHidden = () => {
+    if (hidden) {
+      if (password === undefined) return;
+      if (password) setAskingPassword((open) => !open);
+      else reveal();
+      return;
+    }
+    setNotice("");
+    setHidden(true);
+  };
 
   useEffect(() => {
     let active = true;
@@ -85,7 +116,12 @@ function HabiticaTasks({
     };
   }, [account, refresh]);
 
-  const currentView = view ?? data.view;
+  const visibleViews = visibleHabiticaViews(data.hiddenViews);
+  const selectedView =
+    visibleViews.find((option) => option.value === view) ??
+    visibleViews.find((option) => option.value === data.view) ??
+    visibleViews[0]!;
+  const currentView = selectedView.value;
   const shown = tasks?.filter(
     (task) =>
       task.kind === currentView && (task.kind !== "todo" || !task.completed),
@@ -136,6 +172,19 @@ function HabiticaTasks({
           <button
             type="button"
             className="habitica__action"
+            aria-label={hidden ? "Show tasks" : "Hide tasks"}
+            title={hidden ? "Show tasks" : "Hide tasks"}
+            onClick={toggleHidden}
+          >
+            {hidden ? (
+              <Eye size={15} aria-hidden />
+            ) : (
+              <EyeOff size={15} aria-hidden />
+            )}
+          </button>
+          <button
+            type="button"
+            className="habitica__action"
             aria-label="Refresh Habitica tasks"
             title="Refresh Habitica tasks"
             disabled={loading || scoring}
@@ -148,103 +197,112 @@ function HabiticaTasks({
           >
             <RefreshCw size={15} aria-hidden />
           </button>
-          <a
-            className="habitica__action"
-            href={HABITICA_TASKS_URL}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="Open Habitica"
-            title="Open Habitica"
-          >
-            <ExternalLink size={15} aria-hidden />
-          </a>
         </div>
       </header>
-      <SegmentedControl
-        label="Habitica task type"
-        value={currentView}
-        options={habiticaViews}
-        onChange={setView}
-      />
-      {error && (
-        <p className="habitica__message habitica__error" role="alert">
-          {error}
-        </p>
-      )}
-      {notice && (
-        <p className="visually-hidden" role="status">
-          {notice}
-        </p>
-      )}
-      {loading && (
-        <p className="habitica__message" role="status">
-          Loading tasks…
-        </p>
-      )}
-      {!loading && shown?.length === 0 && (
-        <p className="habitica__message">
-          No{" "}
-          {habiticaViews
-            .find((option) => option.value === currentView)
-            ?.label.toLowerCase()}{" "}
-          to show.
-        </p>
-      )}
-      {shown && shown.length > 0 && (
-        <ul className="habitica__list">
-          {shown.slice(0, data.maxTasks).map((task) => (
-            <li className="habitica__task" key={task.id}>
-              {task.kind !== "habit" && (
-                <button
-                  type="button"
-                  className="habitica__action"
-                  aria-label={`${task.completed ? "Reopen" : "Complete"} ${task.text}`}
-                  disabled={loading || scoring}
-                  onClick={() =>
-                    void score(task, task.completed ? "down" : "up")
-                  }
-                >
-                  {task.completed ? (
-                    <Check size={17} aria-hidden />
-                  ) : (
-                    <Circle size={17} aria-hidden />
-                  )}
-                </button>
-              )}
-              <span
-                className={task.completed ? "habitica__task--done" : undefined}
-              >
-                {task.text}
-              </span>
-              {task.kind === "habit" && (
-                <div className="habitica__actions">
-                  {task.up && (
+      {hidden ? (
+        askingPassword && password ? (
+          <PasswordPrompt
+            record={password}
+            label={
+              data.showPassword === "weborg"
+                ? "Weborg password"
+                : "Habitica password"
+            }
+            submitLabel="Show tasks"
+            variant="glass"
+            onSuccess={reveal}
+            onCancel={() => setAskingPassword(false)}
+          />
+        ) : (
+          <p className="habitica__message">Tasks hidden.</p>
+        )
+      ) : (
+        <>
+          <SegmentedControl
+            label="Habitica task type"
+            value={currentView}
+            options={visibleViews}
+            onChange={setView}
+          />
+          {error && (
+            <p className="habitica__message habitica__error" role="alert">
+              {error}
+            </p>
+          )}
+          {notice && (
+            <p className="visually-hidden" role="status">
+              {notice}
+            </p>
+          )}
+          {loading && (
+            <p className="habitica__message" role="status">
+              Loading tasks…
+            </p>
+          )}
+          {!loading && shown?.length === 0 && (
+            <p className="habitica__message">
+              No {selectedView.label.toLowerCase()} to show.
+            </p>
+          )}
+          {shown && shown.length > 0 && (
+            <ul className="habitica__list">
+              {shown.slice(0, data.maxTasks).map((task) => (
+                <li className="habitica__task" key={task.id}>
+                  {task.kind !== "habit" && (
                     <button
                       type="button"
                       className="habitica__action"
-                      aria-label={`Score ${task.text} up`}
+                      aria-label={`${task.completed ? "Reopen" : "Complete"} ${task.text}`}
                       disabled={loading || scoring}
-                      onClick={() => void score(task, "up")}
+                      onClick={() =>
+                        void score(task, task.completed ? "down" : "up")
+                      }
                     >
-                      <Plus size={16} aria-hidden />
+                      {task.completed ? (
+                        <Check size={17} aria-hidden />
+                      ) : (
+                        <Circle size={17} aria-hidden />
+                      )}
                     </button>
                   )}
-                  {task.down && (
-                    <button
-                      type="button"
-                      className="habitica__action"
-                      aria-label={`Score ${task.text} down`}
-                      disabled={loading || scoring}
-                      onClick={() => void score(task, "down")}
-                    >
-                      <Minus size={16} aria-hidden />
-                    </button>
+                  <span
+                    className={
+                      task.completed ? "habitica__task--done" : undefined
+                    }
+                  >
+                    {task.text}
+                  </span>
+                  {task.kind === "habit" && (
+                    <div className="habitica__actions">
+                      {task.up && (
+                        <button
+                          type="button"
+                          className="habitica__action"
+                          aria-label={`Score ${task.text} up`}
+                          disabled={loading || scoring}
+                          onClick={() => void score(task, "up")}
+                        >
+                          <Plus size={16} aria-hidden />
+                        </button>
+                      )}
+                      {task.down && (
+                        <button
+                          type="button"
+                          className="habitica__action"
+                          aria-label={`Score ${task.text} down`}
+                          disabled={loading || scoring}
+                          onClick={() => void score(task, "down")}
+                        >
+                          <Minus size={16} aria-hidden />
+                        </button>
+                      )}
+                    </div>
                   )}
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
       )}
     </>
   );

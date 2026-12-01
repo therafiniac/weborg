@@ -85,3 +85,19 @@
   opacity: 0.65;
   text-decoration: line-through;
 }
+
+.habitica-settings__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  min-width: 0;
+  margin: 0 0 0.85rem;
+  padding: 0.55rem 0.65rem 0.65rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+}
+
+.habitica-settings__tabs .field {
+  margin: 0;
+}
