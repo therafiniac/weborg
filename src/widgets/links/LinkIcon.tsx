@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { isIconName, NamedIcon } from "./icons";
 import type { Link } from "./model";
+import { isUploadedIcon } from "./uploadedIcon";
 import { hostname, linkLabel } from "./url";
 
 interface Props {
@@ -14,7 +15,7 @@ export default function LinkIcon({ link, url, favicons }: Props) {
   const [failed, setFailed] = useState(false);
 
   if (link.icon === "none") return null;
-  if (isIconName(link.icon))
+  if (isIconName(link.icon) || isUploadedIcon(link.icon))
     return (
       <span className="links__icon">
         <NamedIcon name={link.icon} />

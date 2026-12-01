@@ -46,6 +46,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { isUploadedIcon } from "./uploadedIcon";
+
 /** Curated set: importing all of Lucide would add over 1 MB. */
 export const ICONS = {
   globe: Globe,
@@ -105,6 +107,18 @@ export const iconLabel = (name: string) =>
   name.charAt(0).toUpperCase() + name.slice(1).replaceAll("-", " ");
 
 export function NamedIcon({ name, size }: { name: string; size?: number }) {
+  if (isUploadedIcon(name))
+    return (
+      <img
+        src={name}
+        alt=""
+        style={{
+          width: size ?? "100%",
+          height: size ?? "100%",
+          objectFit: "contain",
+        }}
+      />
+    );
   const Icon = isIconName(name) ? ICONS[name] : Globe;
   return <Icon size={size} aria-hidden />;
 }

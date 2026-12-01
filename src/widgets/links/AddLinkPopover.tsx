@@ -34,10 +34,11 @@ export default function AddLinkPopover({
   onClose,
 }: Props) {
   const [mode, setMode] = useState<"link" | "folder">("link");
-  const { popoverRef, focusRef } = useAnchoredPopover<
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  const { popoverRef, bodyRef, focusRef } = useAnchoredPopover<
     HTMLDivElement,
     HTMLInputElement
-  >({ anchor, onClose, layoutKey: mode });
+  >({ anchor, onClose, layoutKey: `${mode}-${libraryOpen}` });
 
   return createPortal(
     <div
@@ -48,7 +49,7 @@ export default function AddLinkPopover({
       style={{ ...style, visibility: "hidden" }}
     >
       <span className="folder-popup__arrow" aria-hidden />
-      <div className="add-popover__body">
+      <div ref={bodyRef} className="add-popover__body">
         {onAddFolder && (
           <SegmentedControl<"link" | "folder">
             label="What to add"
@@ -57,7 +58,10 @@ export default function AddLinkPopover({
               { value: "link", label: "Link" },
               { value: "folder", label: "Folder" },
             ]}
-            onChange={setMode}
+            onChange={(value) => {
+              setLibraryOpen(false);
+              setMode(value);
+            }}
           />
         )}
         {onAddFolder && (
@@ -79,6 +83,7 @@ export default function AddLinkPopover({
           <NewFolderForm
             nameRef={focusRef}
             autoFocus
+            onLibraryToggle={setLibraryOpen}
             onCreate={(folder) => {
               onAddFolder(folder);
               onClose();

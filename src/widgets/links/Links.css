@@ -489,6 +489,10 @@
   padding: 0.75rem;
 }
 
+.add-popover__body {
+  overflow: auto;
+}
+
 .folder-popup__add {
   margin-top: 0.75rem;
   padding: 0.75rem 0 0;

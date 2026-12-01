@@ -5,6 +5,7 @@ import { useState } from "react";
 import Links from "./Links";
 import { linksMigrations, type Folder, type LinksData } from "./model";
 import { glassPreset } from "./style";
+import * as uploadedIcon from "./uploadedIcon";
 
 const instance = {
   id: "l",
@@ -217,10 +218,13 @@ describe("+ tile: new folders", () => {
     expect(name).toHaveFocus();
     expect(screen.getByRole("button", { name: "Create" })).toBeDisabled();
 
+    await user.click(screen.getByRole("button", { name: "Icon library" }));
+    await user.click(screen.getByRole("radio", { name: "Book open" }));
     await user.type(name, "Reading{Enter}");
     expect(latest().items.at(-1)).toMatchObject({
       kind: "folder",
       name: "Reading",
+      icon: "book-open",
       links: [],
     });
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -234,6 +238,33 @@ describe("+ tile: new folders", () => {
       screen.getByRole("button", { name: "Add a link to Work" }),
     );
     expect(screen.queryByRole("radio", { name: "Folder" })).toBeNull();
+  });
+
+  it("saves an uploaded icon with a new folder and shows it on the tile", async () => {
+    const png =
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a1ioAAAAASUVORK5CYII=";
+    const readIcon = vi
+      .spyOn(uploadedIcon, "readUploadedIcon")
+      .mockResolvedValue(png);
+    try {
+      const user = userEvent.setup();
+      render(<Harness />);
+      await user.click(screen.getByRole("button", { name: "Add a link" }));
+      await user.click(screen.getByRole("radio", { name: "Folder" }));
+      await user.type(screen.getByLabelText("Folder name"), "Studio");
+      const file = new File(["sample"], "studio.png", { type: "image/png" });
+      await user.upload(screen.getByLabelText("Upload icon image"), file);
+      expect(readIcon).toHaveBeenCalledWith(file);
+      await user.click(screen.getByRole("button", { name: "Create" }));
+      expect(latest().items.at(-1)).toMatchObject({ icon: png });
+      expect(
+        screen
+          .getByRole("button", { name: /Studio folder/ })
+          .querySelector("img"),
+      ).toHaveAttribute("src", png);
+    } finally {
+      readIcon.mockRestore();
+    }
   });
 
   it("opens a new folder as the active tab in the tabs layout", async () => {

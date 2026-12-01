@@ -1,8 +1,31 @@
 .icon-picker {
+  margin-block: 0.5rem;
+}
+
+.icon-picker__controls {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.45rem;
+  align-items: start;
+}
+
+.icon-picker__library {
+  grid-area: 1 / 1;
+}
+
+.icon-picker__upload {
+  grid-area: 1 / 2;
+  justify-self: start;
+}
+
+.icon-picker__grid {
+  grid-area: 2 / 1 / auto / -1;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
   gap: 0.35rem;
-  margin-top: 0.5rem;
+  max-height: 11rem;
+  overflow-y: auto;
+  padding: 3px;
 }
 
 .icon-picker__option {

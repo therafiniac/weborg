@@ -1,26 +1,17 @@
 import { ChevronDown, ChevronRight, Pencil } from "lucide-react";
-import type { CSSProperties, ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 
 import Menu, { type MenuItem } from "@/ui/Menu";
 import { SelectField, TextField } from "@/ui/fields";
 
-import { ICON_NAMES, iconLabel, isIconName, NamedIcon } from "../icons";
+import { isIconName, NamedIcon } from "../icons";
 import type { Folder, Link } from "../model";
+import { isUploadedIcon } from "../uploadedIcon";
 import { hostname, linkLabel, normalizeUrl } from "../url";
-
-const linkIconOptions = [
-  { value: "auto", label: "Automatic (letter or website icon)" },
-  { value: "none", label: "No icon" },
-  ...ICON_NAMES.map((name) => ({ value: name, label: iconLabel(name) })),
-];
-
-const folderIconOptions = ICON_NAMES.map((name) => ({
-  value: name,
-  label: iconLabel(name),
-}));
+import IconPicker from "./IconPicker";
 
 function RowIcon({ link }: { link: Link }) {
-  if (isIconName(link.icon))
+  if (isIconName(link.icon) || isUploadedIcon(link.icon))
     return (
       <span className="link-row__icon">
         <NamedIcon name={link.icon} size={14} />
@@ -98,6 +89,7 @@ export function LinkRow({
 }: LinkRowProps) {
   const label = linkLabel(link);
   const invalid = normalizeUrl(link.url) === null;
+  const [uploading, setUploading] = useState(false);
 
   return (
     <li
@@ -126,7 +118,12 @@ export function LinkRow({
           className="icon-button"
           aria-label={`Edit ${label}`}
           aria-expanded={editing}
-          onClick={editing ? onDone : onEdit}
+          disabled={editing && uploading}
+          onClick={() => {
+            setUploading(false);
+            if (editing) onDone();
+            else onEdit();
+          }}
         >
           <Pencil size={15} aria-hidden />
         </button>
@@ -148,10 +145,10 @@ export function LinkRow({
             placeholder={hostname(link.url)}
             onChange={(name) => onChange({ name })}
           />
-          <SelectField
-            label="Icon"
+          <IconPicker
             value={link.icon}
-            options={linkIconOptions}
+            includeSpecial
+            onBusyChange={setUploading}
             onChange={(icon) => onChange({ icon })}
           />
           {folderOptions.length > 1 && (
@@ -165,6 +162,7 @@ export function LinkRow({
           <button
             type="button"
             className="button button--primary"
+            disabled={uploading}
             onClick={onDone}
           >
             Done
@@ -205,6 +203,7 @@ export function FolderRow({
 }: FolderRowProps) {
   const label = folder.name || "Folder";
   const count = folder.links.length;
+  const [uploading, setUploading] = useState(false);
   return (
     <li
       ref={bindRow}
@@ -245,7 +244,12 @@ export function FolderRow({
           className="icon-button"
           aria-label={`Edit folder ${label}`}
           aria-expanded={editing}
-          onClick={editing ? onDone : onEdit}
+          disabled={editing && uploading}
+          onClick={() => {
+            setUploading(false);
+            if (editing) onDone();
+            else onEdit();
+          }}
         >
           <Pencil size={15} aria-hidden />
         </button>
@@ -258,15 +262,15 @@ export function FolderRow({
             value={folder.name}
             onChange={(name) => onChange({ name })}
           />
-          <SelectField
-            label="Icon"
+          <IconPicker
             value={folder.icon}
-            options={folderIconOptions}
+            onBusyChange={setUploading}
             onChange={(icon) => onChange({ icon })}
           />
           <button
             type="button"
             className="button button--primary"
+            disabled={uploading}
             onClick={onDone}
           >
             Done

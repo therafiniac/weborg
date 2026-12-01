@@ -219,6 +219,12 @@ describe("Quick Links settings", () => {
         name: "New folder",
       });
       expect(screen.getByLabelText("Folder name")).toHaveValue("New folder");
+      expect(screen.getByRole("button", { name: "Upload icon" })).toBeVisible();
+      await user.click(screen.getByRole("button", { name: "Icon library" }));
+      const icon = screen.getByRole("radio", { name: "Briefcase" });
+      expect(icon.closest("label")?.querySelector("svg")).toBeInTheDocument();
+      await user.click(icon);
+      expect(latest().items.at(-1)).toMatchObject({ icon: "briefcase" });
     });
   });
 
