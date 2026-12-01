@@ -25,16 +25,13 @@ afterEach(() => vi.unstubAllGlobals());
 it("hides task content on open and restores it after unlocking a permitted tab", async () => {
   fakeBrowser.reset();
   const user = userEvent.setup();
+  let respond!: (response: Response) => void;
+  const response = new Promise<Response>((resolve) => {
+    respond = resolve;
+  });
   vi.stubGlobal(
     "fetch",
-    vi.fn(async () =>
-      Response.json({
-        success: true,
-        data: [
-          { id: "todo", type: "todo", text: "Private task", completed: false },
-        ],
-      }),
-    ),
+    vi.fn(() => response),
   );
   await habiticaAccountItem.setValue({ userId: "demo", token: "demo-token" });
   await habiticaPasswordItem.setValue(await hashPassword("private", 1000));
@@ -45,7 +42,7 @@ it("hides task content on open and restores it after unlocking a permitted tab",
         ...habiticaWidget.defaultData,
         hideOnOpen: true,
         showPassword: "separate",
-        hiddenViews: ["daily", "habit"],
+        hiddenViews: ["daily"],
       }}
       setData={vi.fn()}
     />,
@@ -53,19 +50,39 @@ it("hides task content on open and restores it after unlocking a permitted tab",
   const widget = within(
     await screen.findByRole("region", { name: "Habitica tasks" }),
   );
+  expect(widget.queryByText(/hidden\./)).toBeNull();
+  respond(
+    Response.json({
+      success: true,
+      data: [
+        { id: "daily", type: "daily", text: "Private daily" },
+        { id: "todo", type: "todo", text: "Private task", completed: false },
+        { id: "done", type: "todo", text: "Completed task", completed: true },
+        { id: "habit", type: "habit", text: "Private habit" },
+      ],
+    }),
+  );
+  expect(await widget.findByText("1 to-do and 1 habit hidden.")).toBeVisible();
   expect(widget.queryByText("Private task")).toBeNull();
-  await user.click(widget.getByRole("button", { name: "Show tasks" }));
+  expect(widget.queryByText("Private habit")).toBeNull();
+  expect(widget.queryByRole("radio")).toBeNull();
+  await user.click(
+    widget.getByRole("button", { name: "Show Habitica content" }),
+  );
   const password = await widget.findByLabelText("Habitica password");
   await user.type(password, "private");
   await user.click(
     within(password.closest("form")!).getByRole("button", {
-      name: "Show tasks",
+      name: "Show Habitica content",
     }),
   );
   expect(await widget.findByText("Private task")).toBeInTheDocument();
-  expect(widget.getAllByRole("radio")).toHaveLength(1);
+  expect(widget.getAllByRole("radio")).toHaveLength(2);
   expect(widget.getByRole("radio", { name: "To-Dos" })).toBeChecked();
-  await user.click(widget.getByRole("button", { name: "Hide tasks" }));
+  await user.click(
+    widget.getByRole("button", { name: "Hide Habitica content" }),
+  );
+  expect(widget.getByText("1 to-do and 1 habit hidden.")).toBeVisible();
   expect(widget.queryByText("Private task")).toBeNull();
 });
 
@@ -128,6 +145,13 @@ it("loads tasks, completes a Daily, and respects the allowed Habit directions", 
             up: true,
             down: false,
           },
+          {
+            id: "h2",
+            type: "habit",
+            text: "Stay up late",
+            up: false,
+            down: true,
+          },
         ],
       }),
     )
@@ -159,13 +183,22 @@ it("loads tasks, completes a Daily, and respects the allowed Habit directions", 
   await user.click(
     widget.getByRole("button", { name: "Score Drink water up" }),
   );
-  expect(await widget.findByText("Recorded Drink water.")).toBeInTheDocument();
+  expect(
+    await widget.findByText("Positive score recorded for Drink water."),
+  ).toBeVisible();
+  await user.click(
+    widget.getByRole("button", { name: "Score Stay up late down" }),
+  );
+  expect(
+    await widget.findByText("Negative score recorded for Stay up late."),
+  ).toBeVisible();
   expect(
     fetchMock.mock.calls.map(([url]) => new URL(String(url)).pathname),
   ).toEqual([
     "/api/v3/tasks/user",
     "/api/v3/tasks/d1/score/up",
     "/api/v3/tasks/h1/score/up",
+    "/api/v3/tasks/h2/score/down",
   ]);
   expect(fetchMock.mock.calls[0]![1]?.headers).toMatchObject({
     "X-API-User": "account-id",

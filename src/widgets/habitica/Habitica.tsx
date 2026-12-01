@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 
 import { useStorageItem } from "@/core/storage/useStorageItem";
 import type { WidgetProps } from "@/core/widgets/types";
+import HiddenItems from "@/ui/HiddenItems";
 import SegmentedControl from "@/ui/SegmentedControl";
 import { PasswordPrompt } from "@/ui/PasswordFields";
 import { useShowPassword } from "@/ui/TaskPasswordSettings";
@@ -27,6 +28,13 @@ import {
 } from "./api";
 import { habiticaAccountItem, habiticaPasswordItem } from "./storage";
 import "./Habitica.css";
+
+const hiddenItemNames = {
+  daily: ["daily", "dailies"],
+  todo: ["to-do", "to-dos"],
+  habit: ["habit", "habits"],
+} as const;
+const hiddenList = new Intl.ListFormat("en");
 
 export default function Habitica({ data, setData }: WidgetProps<HabiticaData>) {
   const [account] = useStorageItem(habiticaAccountItem);
@@ -70,7 +78,10 @@ function HabiticaTasks({
   const [loading, setLoading] = useState(true);
   const [scoring, setScoring] = useState(false);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState<{
+    text: string;
+    habit?: ScoreDirection | "pending";
+  } | null>(null);
   const [tabHidden, setTabHidden] = useState(true);
   const [askingPassword, setAskingPassword] = useState(false);
   const hidden = data.hideOnOpen ? tabHidden : data.hidden;
@@ -90,7 +101,7 @@ function HabiticaTasks({
       else reveal();
       return;
     }
-    setNotice("");
+    setNotice(null);
     setHidden(true);
   };
 
@@ -116,30 +127,49 @@ function HabiticaTasks({
     };
   }, [account, refresh]);
 
+  useEffect(() => {
+    if (!notice?.habit) return;
+    const timer = window.setTimeout(() => setNotice(null), 4500);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+
   const visibleViews = visibleHabiticaViews(data.hiddenViews);
   const selectedView =
     visibleViews.find((option) => option.value === view) ??
     visibleViews.find((option) => option.value === data.view) ??
     visibleViews[0]!;
   const currentView = selectedView.value;
-  const shown = tasks?.filter(
-    (task) =>
-      task.kind === currentView && (task.kind !== "todo" || !task.completed),
+  const availableTasks = tasks?.filter(
+    (task) => task.kind !== "todo" || !task.completed,
   );
+  const shown = availableTasks?.filter((task) => task.kind === currentView);
+  const hiddenCounts =
+    hidden && availableTasks
+      ? visibleViews.map(({ value }) => ({
+          count: availableTasks.filter((task) => task.kind === value).length,
+          names: hiddenItemNames[value],
+        }))
+      : null;
 
   const score = async (task: HabiticaTask, direction: ScoreDirection) => {
     if (scoring || loading) return;
     setScoring(true);
     setError("");
-    setNotice("");
+    setNotice(null);
     try {
       const result = await scoreHabiticaTask(account, task.id, direction);
       if (result === "pending") {
-        setNotice("Habitica sent this task for approval.");
+        setNotice({
+          text: "Habitica sent this item for approval.",
+          habit: task.kind === "habit" ? "pending" : undefined,
+        });
         return;
       }
       if (task.kind === "habit") {
-        setNotice(`Recorded ${task.text}.`);
+        setNotice({
+          text: `${direction === "up" ? "Positive" : "Negative"} score recorded for ${task.text}.`,
+          habit: direction,
+        });
       } else {
         setTasks(
           (list) =>
@@ -149,11 +179,12 @@ function HabiticaTasks({
                 : entry,
             ) ?? null,
         );
-        setNotice(
-          direction === "up"
-            ? `Completed ${task.text}.`
-            : `Reopened ${task.text}.`,
-        );
+        setNotice({
+          text:
+            direction === "up"
+              ? `Completed ${task.text}.`
+              : `Reopened ${task.text}.`,
+        });
       }
     } catch (cause) {
       setError(
@@ -172,8 +203,10 @@ function HabiticaTasks({
           <button
             type="button"
             className="habitica__action"
-            aria-label={hidden ? "Show tasks" : "Hide tasks"}
-            title={hidden ? "Show tasks" : "Hide tasks"}
+            aria-label={
+              hidden ? "Show Habitica content" : "Hide Habitica content"
+            }
+            title={hidden ? "Show Habitica content" : "Hide Habitica content"}
             onClick={toggleHidden}
           >
             {hidden ? (
@@ -190,7 +223,7 @@ function HabiticaTasks({
             disabled={loading || scoring}
             onClick={() => {
               setError("");
-              setNotice("");
+              setNotice(null);
               setLoading(true);
               setRefresh((version) => version + 1);
             }}
@@ -208,13 +241,24 @@ function HabiticaTasks({
                 ? "Weborg password"
                 : "Habitica password"
             }
-            submitLabel="Show tasks"
+            submitLabel="Show Habitica content"
             variant="glass"
             onSuccess={reveal}
             onCancel={() => setAskingPassword(false)}
           />
         ) : (
-          <p className="habitica__message">Tasks hidden.</p>
+          <HiddenItems
+            count={
+              hiddenCounts?.reduce((total, { count }) => total + count, 0) ??
+              null
+            }
+            message={
+              hiddenCounts
+                ? `${hiddenList.format(hiddenCounts.map(({ count, names }) => `${count} ${names[count === 1 ? 0 : 1]}`))} hidden.`
+                : undefined
+            }
+            className="habitica__message habitica__privacy-message"
+          />
         )
       ) : (
         <>
@@ -227,11 +271,6 @@ function HabiticaTasks({
           {error && (
             <p className="habitica__message habitica__error" role="alert">
               {error}
-            </p>
-          )}
-          {notice && (
-            <p className="visually-hidden" role="status">
-              {notice}
             </p>
           )}
           {loading && (
@@ -301,6 +340,20 @@ function HabiticaTasks({
                 </li>
               ))}
             </ul>
+          )}
+          {notice && (
+            <p
+              className={
+                notice.habit && currentView === "habit"
+                  ? `habitica__feedback habitica__feedback--${notice.habit}`
+                  : "visually-hidden"
+              }
+              role="status"
+            >
+              {notice.habit === "up" && <Plus size={14} aria-hidden />}
+              {notice.habit === "down" && <Minus size={14} aria-hidden />}
+              {notice.text}
+            </p>
           )}
         </>
       )}

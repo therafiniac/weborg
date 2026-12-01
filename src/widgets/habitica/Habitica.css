@@ -62,6 +62,30 @@
   color: var(--on-glass-danger);
 }
 
+.habitica__privacy-message {
+  opacity: 0.75;
+}
+
+.habitica__feedback {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.4rem 0.55rem;
+  border-radius: 0.45rem;
+  background: var(--glass-fill-strong);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.habitica__feedback svg {
+  flex: none;
+}
+
+.habitica__feedback--down svg {
+  color: var(--on-glass-danger);
+}
+
 .habitica__list {
   display: grid;
   gap: 0.25rem;

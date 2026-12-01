@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { useStorageItem } from "@/core/storage/useStorageItem";
 import { useTime } from "@/core/time/useTime";
+import HiddenItems from "@/ui/HiddenItems";
 import { PasswordPrompt } from "@/ui/PasswordFields";
 import type { WidgetProps } from "@/core/widgets/types";
 
@@ -200,7 +201,15 @@ function TaskList({
             onCancel={() => setAskingPassword(false)}
           />
         ) : (
-          <HiddenTasks count={tasks?.length ?? null} />
+          <HiddenItems
+            count={tasks?.length ?? null}
+            message={
+              tasks === null
+                ? "Tasks hidden."
+                : `${tasks.length} ${tasks.length === 1 ? "task" : "tasks"} hidden.`
+            }
+            className="todoist__message"
+          />
         )
       ) : tasks === null ? (
         loading && <p className="todoist__message">Loading…</p>
@@ -328,22 +337,5 @@ function TaskList({
         <AddedMessage notice={notice} />
       )}
     </>
-  );
-}
-
-/** Placeholder bars only: no task text is on the page while hidden. */
-function HiddenTasks({ count }: { count: number | null }) {
-  const bars = Math.min(count ?? 3, 3);
-  return (
-    <div className="todoist__hidden">
-      <p className="todoist__message">
-        {count === null
-          ? "Tasks hidden."
-          : `${count} ${count === 1 ? "task" : "tasks"} hidden.`}
-      </p>
-      {Array.from({ length: bars }, (_, index) => (
-        <span key={index} className="todoist__hidden-bar" aria-hidden="true" />
-      ))}
-    </div>
   );
 }

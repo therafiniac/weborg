@@ -170,7 +170,7 @@ export default function HabiticaSettings({
         })}
       </fieldset>
       <CheckboxField
-        label="Hide tasks when a new tab opens"
+        label="Hide Habitica content when a new tab opens"
         checked={data.hideOnOpen}
         onChange={(hideOnOpen) => setData({ ...data, hideOnOpen })}
       />
