@@ -1,11 +1,11 @@
 import {
   CheckboxField,
-  ColourField,
+  OptionalColourField,
   RangeField,
   SelectField,
 } from "@/ui/fields";
 
-import { PRESETS, type LinkStyle } from "./style";
+import { PRESETS, usesDefaultLinkTextColour, type LinkStyle } from "./style";
 
 interface Props {
   style: LinkStyle;
@@ -14,6 +14,7 @@ interface Props {
 
 export default function StyleEditor({ style, onChange }: Props) {
   const set = (patch: Partial<LinkStyle>) => onChange({ ...style, ...patch });
+  const defaults = style.mode === "plain" ? PRESETS.plain : PRESETS.glass;
 
   return (
     <>
@@ -52,10 +53,24 @@ export default function StyleEditor({ style, onChange }: Props) {
 
       <details className="settings-details">
         <summary>Text and icons</summary>
-        <ColourField
+        <OptionalColourField
           label="Text colour"
-          value={style.textColour}
-          onChange={(textColour) => set({ textColour })}
+          value={
+            usesDefaultLinkTextColour(style) ? undefined : style.textColour
+          }
+          fallback={defaults.textColour}
+          onChange={(textColour) =>
+            set({
+              textColour: textColour ?? defaults.textColour,
+              textColourAuto: textColour === undefined,
+            })
+          }
+        />
+        <OptionalColourField
+          label="Hover text colour"
+          value={style.textHoverColour}
+          fallback={style.textColour}
+          onChange={(textHoverColour) => set({ textHoverColour })}
         />
         <RangeField
           label="Text size"
@@ -111,10 +126,17 @@ export default function StyleEditor({ style, onChange }: Props) {
               value={style.tileHeight}
               onChange={(tileHeight) => set({ tileHeight })}
             />
-            <ColourField
+            <OptionalColourField
               label="Background"
-              value={style.background}
-              onChange={(background) => set({ background })}
+              value={
+                style.background === defaults.background
+                  ? undefined
+                  : style.background
+              }
+              fallback={defaults.background}
+              onChange={(background) =>
+                set({ background: background ?? defaults.background })
+              }
             />
             <RangeField
               label="Background opacity"
@@ -140,10 +162,17 @@ export default function StyleEditor({ style, onChange }: Props) {
               value={style.radius}
               onChange={(radius) => set({ radius })}
             />
-            <ColourField
+            <OptionalColourField
               label="Border colour"
-              value={style.borderColour}
-              onChange={(borderColour) => set({ borderColour })}
+              value={
+                style.borderColour === defaults.borderColour
+                  ? undefined
+                  : style.borderColour
+              }
+              fallback={defaults.borderColour}
+              onChange={(borderColour) =>
+                set({ borderColour: borderColour ?? defaults.borderColour })
+              }
             />
             <RangeField
               label="Border opacity"
@@ -167,10 +196,11 @@ export default function StyleEditor({ style, onChange }: Props) {
 
       <details className="settings-details">
         <summary>Hover effects</summary>
-        <ColourField
+        <OptionalColourField
           label="Accent colour"
-          value={style.accent}
-          onChange={(accent) => set({ accent })}
+          value={style.accent === defaults.accent ? undefined : style.accent}
+          fallback={defaults.accent}
+          onChange={(accent) => set({ accent: accent ?? defaults.accent })}
         />
         <CheckboxField
           label="Lift on hover"
@@ -192,6 +222,13 @@ export default function StyleEditor({ style, onChange }: Props) {
           </>
         )}
       </details>
+      <button
+        type="button"
+        className="button"
+        onClick={() => onChange(PRESETS.glass)}
+      >
+        Reset link style
+      </button>
     </>
   );
 }

@@ -128,7 +128,12 @@ describe("link style", () => {
     expect(vars["--links-columns"]).toBe("1");
     // Preset colours follow the theme; picked colours are used as chosen
     expect(vars["--links-border"]).toBe("rgb(var(--tile-border-rgb) / 0.16)");
-    expect(vars["--links-text"]).toBe("var(--tile-text)");
+    expect(vars["--links-text"]).toBe(
+      "var(--dashboard-custom-colour, var(--tile-text))",
+    );
+    expect(vars["--links-hover-text"]).toBe(
+      "var(--dashboard-hover-colour, var(--links-text))",
+    );
     // The tabs panel's shadow never rises above its top edge
     for (const layer of vars["--links-panel-shadow"]!.split("), ")) {
       // "x y blur spread colour"; x is a bare 0
@@ -139,11 +144,25 @@ describe("link style", () => {
       expect(blur - y + spread).toBeLessThanOrEqual(0);
     }
     const custom = styleVars(
-      { ...glassPreset, borderColour: "#ff0000", textColour: "#00ff00" },
+      {
+        ...glassPreset,
+        borderColour: "#ff0000",
+        textColour: "#ffffff",
+        textColourAuto: false,
+        textHoverColour: "#99dd00",
+      },
       0,
+      { colour: "#aa0000", hoverColour: "#00aacc" },
     ) as Record<string, string>;
     expect(custom["--links-border"]).toBe("rgba(255, 0, 0, 0.16)");
-    expect(custom["--links-text"]).toBe("#00ff00");
+    expect(custom["--links-text"]).toBe("#ffffff");
+    expect(custom["--links-hover-text"]).toBe("#99dd00");
+    const inherited = styleVars(glassPreset, 2, {
+      colour: "#aa0000",
+      hoverColour: "#00aacc",
+    }) as Record<string, string>;
+    expect(inherited["--links-text"]).toBe("#aa0000");
+    expect(inherited["--links-hover-text"]).toBe("#00aacc");
     expect(styleClasses(glassPreset)).toBe(
       "links links--tiles links--lift links--glow links--shine",
     );

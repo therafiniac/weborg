@@ -1,6 +1,6 @@
 {
   "name": "weborg",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "private": true,
   "description": "A simple, feature-rich new tab page you can customise without code.",
   "homepage": "https://github.com/therafiniac/weborg#readme",
@@ -34,6 +34,7 @@
     "@dnd-kit/core": "6.3.1",
     "@dnd-kit/sortable": "10.0.0",
     "@dnd-kit/utilities": "3.2.2",
+    "ical.js": "2.2.1",
     "lucide-react": "^1.73.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4"

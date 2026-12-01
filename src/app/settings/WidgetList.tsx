@@ -65,7 +65,6 @@ export default function WidgetList({ settings, onChange }: Props) {
                   onPosition={(position) =>
                     onChange(updateWidget(settings, instance.id, { position }))
                   }
-                  pageColour={settings.appearance.textColour}
                   onDisplay={(display) =>
                     onChange(updateWidget(settings, instance.id, { display }))
                   }
@@ -140,7 +139,6 @@ interface ItemProps {
   isLast: boolean;
   onMove: (direction: -1 | 1) => void;
   onPosition: (position: Position) => void;
-  pageColour: string;
   onDisplay: (display: WidgetInstance["display"]) => void;
   onRemove: () => void;
 }
@@ -153,7 +151,6 @@ function WidgetItem({
   isLast,
   onMove,
   onPosition,
-  pageColour,
   onDisplay,
   onRemove,
 }: ItemProps) {
@@ -218,7 +215,8 @@ function WidgetItem({
           )}
           <WidgetStyleSettings
             display={instance.display}
-            pageColour={pageColour}
+            pageColour={settings.appearance.textColour}
+            pageHoverColour={settings.appearance.textHoverColour}
             onChange={onDisplay}
           />
         </div>

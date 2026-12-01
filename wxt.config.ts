@@ -1,4 +1,9 @@
 import { defineConfig } from "wxt";
+import { GOOGLE_CALENDAR_ORIGIN } from "./src/widgets/calendar/config";
+import {
+  WEATHER_FORECAST_ORIGIN,
+  WEATHER_SEARCH_ORIGIN,
+} from "./src/core/weather/config";
 
 // See https://wxt.dev/api/config.html
 export default defineConfig({
@@ -23,6 +28,9 @@ export default defineConfig({
     optional_host_permissions: [
       "https://api.todoist.com/*",
       "https://habitica.com/*",
+      GOOGLE_CALENDAR_ORIGIN,
+      WEATHER_FORECAST_ORIGIN,
+      WEATHER_SEARCH_ORIGIN,
     ],
     ...(browser === "firefox" && {
       // Offer Weborg as the homepage too. Firefox asks the user once
@@ -36,10 +44,10 @@ export default defineConfig({
           id: "weborg@therafiniac.dev",
           // data_collection_permissions needs Firefox 140+ (also the current ESR)
           strict_min_version: "140.0",
-          // Credentials go to their service only when the user connects it.
+          // Integrations send data to their service only after user consent.
           data_collection_permissions: {
             required: ["none"],
-            optional: ["authenticationInfo"],
+            optional: ["authenticationInfo", "locationInfo"],
           },
         },
       },

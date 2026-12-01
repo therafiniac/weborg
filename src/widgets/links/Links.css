@@ -24,6 +24,10 @@
   cursor: pointer;
 }
 
+.links__item:is(:hover, :focus-visible) {
+  color: var(--links-hover-text);
+}
+
 .links__label {
   min-width: 0;
   overflow: hidden;
@@ -366,8 +370,9 @@
     box-shadow 0.2s ease;
 }
 
-.links-tabs__tab:hover {
+.links-tabs__tab:is(:hover, :focus-visible) {
   opacity: 0.9;
+  color: var(--links-hover-text);
 }
 
 /* The open tab: full strength, accent bar on top and an accent wash */
@@ -487,6 +492,10 @@
 .add-popover__body,
 .folder-popup__add {
   padding: 0.75rem;
+}
+
+.add-popover__body {
+  overflow: auto;
 }
 
 .folder-popup__add {

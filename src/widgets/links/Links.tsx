@@ -25,6 +25,7 @@ export function openLink(link: Link, newTab: boolean) {
 }
 
 export default function Links({
+  instance,
   data,
   setData,
   locked = false,
@@ -90,14 +91,15 @@ export default function Links({
 
   const classes = styleClasses(style);
 
-  if (data.layout === "tabs")
+  if (data.layout === "tabs") {
+    const vars = styleVars(style, data.columns, instance.display);
     return (
       <TileDnd
         items={data.items}
         enabled={!locked}
         onChange={(items) => setData({ ...data, items })}
         overlayClassName={classes}
-        overlayStyle={styleVars(style, data.columns)}
+        overlayStyle={vars}
       >
         <LinksTabs
           canAdd={canAdd}
@@ -105,7 +107,7 @@ export default function Links({
           data={data}
           setData={setData}
           className={classes}
-          style={styleVars(style, data.columns)}
+          style={vars}
           onAddLink={addLink}
           onAddFolder={(folder) =>
             // A new folder becomes a new tab; switch to it
@@ -122,10 +124,15 @@ export default function Links({
         />
       </TileDnd>
     );
+  }
 
   // Never reserve more columns than there are tiles, so they stay centred
   const tileCount = data.items.length + (canAdd ? 1 : 0);
-  const vars = styleVars(style, Math.min(data.columns, tileCount));
+  const vars = styleVars(
+    style,
+    Math.min(data.columns, tileCount),
+    instance.display,
+  );
 
   return (
     <>

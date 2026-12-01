@@ -42,15 +42,18 @@ describe("Appearance", () => {
     );
   });
 
-  it("overrides one widget's colour and resets it", async () => {
+  it("overrides one widget's text and hover colours and resets them", async () => {
     const user = await openSettings("Widgets");
     const dialog = screen.getByRole("dialog");
     await user.click(within(dialog).getByRole("button", { name: "Greeting" }));
     await user.click(within(dialog).getByText(/^Style/));
 
     // jsdom cannot drive the native colour picker; set the value directly
-    fireEvent.change(within(dialog).getByLabelText(/^Colour/), {
+    fireEvent.change(within(dialog).getByLabelText("Text colour"), {
       target: { value: "#ff0000" },
+    });
+    fireEvent.change(within(dialog).getByLabelText("Hover text colour"), {
+      target: { value: "#00ff00" },
     });
 
     const widget = document.querySelector<HTMLElement>(
@@ -59,12 +62,43 @@ describe("Appearance", () => {
     await waitFor(() =>
       expect(widget.style.getPropertyValue("--widget-colour")).toBe("#ff0000"),
     );
+    expect(widget.style.getPropertyValue("--widget-hover-colour")).toBe(
+      "#00ff00",
+    );
 
     await user.click(
-      within(dialog).getByRole("button", { name: "Reset colour" }),
+      within(dialog).getByRole("button", { name: "Reset hover text colour" }),
+    );
+    expect(widget.style.getPropertyValue("--widget-hover-colour")).toBe("");
+    expect(widget.style.getPropertyValue("--widget-colour")).toBe("#ff0000");
+    await user.click(
+      within(dialog).getByRole("button", { name: "Reset widget style" }),
     );
     await waitFor(() =>
       expect(widget.style.getPropertyValue("--widget-colour")).toBe(""),
     );
+  });
+
+  it("sets a page-wide hover colour and clears it when appearance is reset", async () => {
+    const user = await openSettings("Appearance");
+    const section = within(screen.getByRole("tabpanel"));
+    const root = document.documentElement;
+
+    fireEvent.change(section.getByLabelText("Hover text colour"), {
+      target: { value: "#ff88aa" },
+    });
+    expect(root.style.getPropertyValue("--dashboard-hover-colour")).toBe(
+      "#ff88aa",
+    );
+    await waitFor(async () =>
+      expect((await settingsItem.getValue()).appearance.textHoverColour).toBe(
+        "#ff88aa",
+      ),
+    );
+    await user.click(section.getByRole("button", { name: "Reset appearance" }));
+    expect(root.style.getPropertyValue("--dashboard-hover-colour")).toBe("");
+    expect(
+      (await settingsItem.getValue()).appearance.textHoverColour,
+    ).toBeUndefined();
   });
 });

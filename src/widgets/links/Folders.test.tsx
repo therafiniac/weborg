@@ -134,6 +134,7 @@ describe("Quick Links folders", () => {
       await user.type(address, "updated.test");
       await user.clear(name);
       await user.type(name, "Updated");
+      await user.click(editor.getByRole("button", { name: "Icon library" }));
       await user.click(editor.getByRole("radio", { name: "No icon" }));
       await user.click(editor.getByRole("button", { name: "Save" }));
       expect(screen.queryByRole("dialog", { name: "Edit Bravo" })).toBeNull();

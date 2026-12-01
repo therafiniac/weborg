@@ -21,6 +21,7 @@ describe("normalizeSettings()", () => {
       appearance: defaultAppearance,
       ui: { locked: false, widgetsHidden: false },
       carouselPositions: [],
+      rememberCarouselPositions: [],
       widgets: [
         {
           id: "a",
@@ -38,17 +39,13 @@ describe("normalizeSettings()", () => {
   });
 
   it("keeps only supported carousel positions in a restored layout", () => {
-    expect(
-      normalizeSettings({
-        ...defaultSettings,
-        carouselPositions: [
-          "bottom-left",
-          "unknown",
-          "bottom-left",
-          "top-right",
-        ],
-      }).carouselPositions,
-    ).toEqual(["top-right", "bottom-left"]);
+    const restored = normalizeSettings({
+      ...defaultSettings,
+      carouselPositions: ["bottom-left", "unknown", "bottom-left", "top-right"],
+      rememberCarouselPositions: ["nowhere", "top-right", "top-right"],
+    });
+    expect(restored.carouselPositions).toEqual(["top-right", "bottom-left"]);
+    expect(restored.rememberCarouselPositions).toEqual(["top-right"]);
   });
 
   it("preserves all widgets in an oversized carousel restored from a backup", () => {

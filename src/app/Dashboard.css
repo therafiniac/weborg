@@ -27,7 +27,7 @@
   display: flex;
   align-items: center;
   max-width: 100%;
-  padding: 2px 3px;
+  padding: 1px 2px;
   border: 1px solid var(--glass-border);
   border-radius: 999px;
   background: var(--glass-bg);
@@ -41,8 +41,8 @@
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  width: 36px;
-  height: 34px;
+  width: 30px;
+  height: 26px;
   padding: 0;
   border: 0;
   border-radius: 999px;
@@ -63,6 +63,10 @@
 
 .slot__navigation button:hover {
   background: var(--glass-fill-strong);
+}
+
+.slot__navigation button:is(:hover, :focus-visible) {
+  color: var(--dashboard-hover-colour, inherit);
 }
 
 .slot__navigation button:hover::before {
@@ -128,7 +132,14 @@
   font-family: var(--widget-font, inherit);
   font-size: calc(var(--widget-scale, 1) * 1em);
   font-weight: var(--widget-weight, inherit);
-  color: var(--widget-colour, inherit);
+  color: var(--widget-active-colour, var(--widget-colour, inherit));
+}
+
+.widget:is(:hover, :has(:focus-visible)) {
+  --widget-active-colour: var(
+    --widget-hover-colour,
+    var(--dashboard-hover-colour)
+  );
 }
 
 .widget__error {

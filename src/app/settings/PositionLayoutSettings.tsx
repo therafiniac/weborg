@@ -6,6 +6,7 @@ import {
 } from "@/core/layout/positions";
 import type { Settings } from "@/core/storage/settings";
 import { setWidgetCarousels } from "@/core/widgets/actions";
+import { SelectField } from "@/ui/fields";
 
 import "./PositionLayoutSettings.css";
 
@@ -75,6 +76,40 @@ export default function PositionLayoutSettings({
           </button>
         ))}
       </div>
+      {selected.length > 0 && (
+        <details className="settings-details">
+          <summary>Carousel startup</summary>
+          <p className="hint">
+            Choose which widget each carousel shows in a new tab.
+          </p>
+          {selected.map((position) => (
+            <SelectField
+              key={position}
+              label={`${POSITION_LABELS[position]} opens with`}
+              value={
+                settings.rememberCarouselPositions.includes(position)
+                  ? "last"
+                  : "first"
+              }
+              options={[
+                { value: "first", label: "First widget" },
+                { value: "last", label: "Last viewed widget" },
+              ]}
+              onChange={(startup) =>
+                onChange({
+                  ...settings,
+                  rememberCarouselPositions:
+                    startup === "last"
+                      ? [...settings.rememberCarouselPositions, position]
+                      : settings.rememberCarouselPositions.filter(
+                          (entry) => entry !== position,
+                        ),
+                })
+              }
+            />
+          ))}
+        </details>
+      )}
       {overCapacity && (
         <p className="hint">
           Move widgets out of positions with more than {CAROUSEL_CAPACITY} to

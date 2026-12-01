@@ -3,9 +3,9 @@ import { createPortal } from "react-dom";
 
 import SegmentedControl from "@/ui/SegmentedControl";
 
-import type { Folder, Link } from "./model";
-import NewFolderForm from "./settings/NewFolderForm";
+import { newFolder, type Folder, type Link } from "./model";
 import QuickAddForm from "./settings/QuickAddForm";
+import { TileEditor } from "./TileActions";
 import { useAnchoredPopover } from "./useAnchoredPopover";
 
 interface Props {
@@ -33,11 +33,25 @@ export default function AddLinkPopover({
   onAddFolder,
   onClose,
 }: Props) {
-  const [mode, setMode] = useState<"link" | "folder">("link");
-  const { popoverRef, focusRef } = useAnchoredPopover<
+  const [draftFolder, setDraftFolder] = useState<Folder | null>(null);
+  const { popoverRef, bodyRef, focusRef } = useAnchoredPopover<
     HTMLDivElement,
     HTMLInputElement
-  >({ anchor, onClose, layoutKey: mode });
+  >({ anchor: draftFolder ? null : anchor, onClose });
+
+  if (draftFolder && onAddFolder)
+    return (
+      <TileEditor
+        item={draftFolder}
+        title="New folder"
+        create
+        onSave={({ name, icon }) => onAddFolder({ ...draftFolder, name, icon })}
+        onClose={() => {
+          onClose();
+          anchor?.focus();
+        }}
+      />
+    );
 
   return createPortal(
     <div
@@ -48,43 +62,32 @@ export default function AddLinkPopover({
       style={{ ...style, visibility: "hidden" }}
     >
       <span className="folder-popup__arrow" aria-hidden />
-      <div className="add-popover__body">
+      <div ref={bodyRef} className="add-popover__body">
         {onAddFolder && (
           <SegmentedControl<"link" | "folder">
             label="What to add"
-            value={mode}
+            value="link"
             options={[
               { value: "link", label: "Link" },
               { value: "folder", label: "Folder" },
             ]}
-            onChange={setMode}
+            onChange={(value) => {
+              if (value === "folder") setDraftFolder(newFolder(""));
+            }}
           />
         )}
         {onAddFolder && (
           <p className="add-popover__hint">
-            {mode === "link"
-              ? "Tip: choose Folder to group several links under one tile."
-              : "A folder groups links under one tile. Add links to it after."}
+            Tip: choose Folder to group several links under one tile.
           </p>
         )}
-        {mode === "link" || !onAddFolder ? (
-          <QuickAddForm
-            title={title}
-            folderId={folderId}
-            urlRef={focusRef}
-            autoFocus={mode === "link" && Boolean(onAddFolder)}
-            onAdd={onAdd}
-          />
-        ) : (
-          <NewFolderForm
-            nameRef={focusRef}
-            autoFocus
-            onCreate={(folder) => {
-              onAddFolder(folder);
-              onClose();
-            }}
-          />
-        )}
+        <QuickAddForm
+          title={title}
+          folderId={folderId}
+          urlRef={focusRef}
+          autoFocus={Boolean(onAddFolder)}
+          onAdd={onAdd}
+        />
       </div>
     </div>,
     document.body,

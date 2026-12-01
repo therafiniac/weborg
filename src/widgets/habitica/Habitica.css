@@ -6,7 +6,10 @@
   border: 1px solid var(--glass-border);
   border-radius: 0.75rem;
   background: var(--glass-bg);
-  color: var(--widget-colour, var(--glass-text));
+  color: var(
+    --widget-active-colour,
+    var(--widget-colour, var(--dashboard-custom-colour, var(--glass-text)))
+  );
   text-align: left;
   text-shadow: none;
   backdrop-filter: blur(12px);
@@ -62,6 +65,38 @@
   color: var(--on-glass-danger);
 }
 
+.habitica__privacy-message {
+  opacity: 0.75;
+}
+
+.habitica__feedback {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.4rem 0.55rem;
+  border-radius: 0.45rem;
+  background: var(--glass-fill-strong);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.habitica__feedback svg {
+  flex: none;
+}
+
+.habitica__feedback--up {
+  color: var(--on-glass-success);
+}
+
+.habitica__feedback--down {
+  color: var(--on-glass-danger);
+}
+
+.habitica__feedback:is(.habitica__feedback--up, .habitica__feedback--down) {
+  background: color-mix(in srgb, currentColor 10%, var(--glass-fill-strong));
+}
+
 .habitica__list {
   display: grid;
   gap: 0.25rem;
@@ -84,4 +119,20 @@
 .habitica__task--done {
   opacity: 0.65;
   text-decoration: line-through;
+}
+
+.habitica-settings__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  min-width: 0;
+  margin: 0 0 0.85rem;
+  padding: 0.55rem 0.65rem 0.65rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+}
+
+.habitica-settings__tabs .field {
+  margin: 0;
 }
