@@ -29,6 +29,8 @@ export interface Appearance {
   fontWeight: number;
   /** Used when textColourAuto is off. */
   textColour: string;
+  /** Unset keeps each widget's regular text colour on hover. */
+  textHoverColour?: string;
   textShadow: TextShadow;
   /** Percent, 50-200. Scales all widget text. */
   textScale: number;
@@ -57,12 +59,14 @@ export interface WidgetDisplay {
   /** Percent of the global text size, 50-300. */
   scale?: number;
   colour?: string;
+  hoverColour?: string;
 }
 
 export function normalizeAppearance(value: unknown): Appearance {
   if (!isRecord(value)) return defaultAppearance;
   const d = defaultAppearance;
-  const textColour = colour(value.textColour) ?? d.textColour;
+  const textColour = normalizeColour(value.textColour) ?? d.textColour;
+  const textHoverColour = normalizeColour(value.textHoverColour);
   return {
     theme: (THEMES as readonly unknown[]).includes(value.theme)
       ? (value.theme as ThemeChoice)
@@ -75,6 +79,7 @@ export function normalizeAppearance(value: unknown): Appearance {
     fontFamily: str(value.fontFamily, d.fontFamily),
     fontWeight: num(value.fontWeight, 0, 900, d.fontWeight),
     textColour,
+    ...(textHoverColour ? { textHoverColour } : {}),
     textShadow: Object.hasOwn(TEXT_SHADOWS, String(value.textShadow))
       ? (value.textShadow as TextShadow)
       : d.textShadow,
@@ -93,8 +98,10 @@ export function normalizeDisplay(value: unknown): WidgetDisplay {
     display.fontWeight = num(value.fontWeight, 100, 900, 400);
   if (typeof value.scale === "number")
     display.scale = num(value.scale, 50, 300, 100);
-  const c = colour(value.colour);
+  const c = normalizeColour(value.colour);
   if (c) display.colour = c;
+  const hover = normalizeColour(value.hoverColour);
+  if (hover) display.hoverColour = hover;
   return display;
 }
 
@@ -127,6 +134,7 @@ export function displayVars(display: WidgetDisplay): CSSProperties {
   if (display.fontWeight) vars["--widget-weight"] = String(display.fontWeight);
   if (display.scale) vars["--widget-scale"] = String(display.scale / 100);
   if (display.colour) vars["--widget-colour"] = display.colour;
+  if (display.hoverColour) vars["--widget-hover-colour"] = display.hoverColour;
   return vars as CSSProperties;
 }
 
@@ -140,7 +148,7 @@ function num(value: unknown, min: number, max: number, fallback: number) {
     : fallback;
 }
 
-function colour(value: unknown): string | undefined {
+export function normalizeColour(value: unknown): string | undefined {
   return typeof value === "string" && /^#[\da-f]{6}$/i.test(value)
     ? value
     : undefined;

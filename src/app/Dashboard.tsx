@@ -1,8 +1,15 @@
 import { useState } from "react";
 
 import { appearanceVars } from "@/core/appearance/appearance";
+import {
+  carouselHistoryItem,
+  rememberCarouselWidget,
+  type CarouselHistory,
+} from "@/core/layout/carouselHistory";
 import { groupByPosition, type Position } from "@/core/layout/positions";
+import { TabWidgetPrivacy } from "@/core/security/TabWidgetPrivacy";
 import type { Settings, WidgetInstance } from "@/core/storage/settings";
+import { useStorageItem } from "@/core/storage/useStorageItem";
 import { getWidget } from "@/widgets";
 
 import WidgetHost from "./WidgetHost";
@@ -13,6 +20,27 @@ interface Props {
 }
 
 export default function Dashboard({ settings }: Props) {
+  const [history] = useStorageItem(carouselHistoryItem);
+  if (history === undefined) return null;
+  return (
+    <TabWidgetPrivacy>
+      <DashboardWidgets settings={settings} initialHistory={history} />
+    </TabWidgetPrivacy>
+  );
+}
+
+function DashboardWidgets({
+  settings,
+  initialHistory,
+}: Props & { initialHistory: CarouselHistory }) {
+  const [activeWidgets, setActiveWidgets] = useState<CarouselHistory>(() =>
+    Object.fromEntries(
+      settings.rememberCarouselPositions.map((position) => [
+        position,
+        initialHistory[position],
+      ]),
+    ),
+  );
   const groups = groupByPosition(settings.widgets);
   // The eye button hides every widget; only the background shows
   if (settings.ui.widgetsHidden) return null;
@@ -26,6 +54,13 @@ export default function Dashboard({ settings }: Props) {
           instances={instances}
           locked={settings.ui.locked}
           carousel={settings.carouselPositions.includes(position)}
+          activeId={activeWidgets[position]}
+          onSelect={(id) => {
+            setActiveWidgets((current) => ({ ...current, [position]: id }));
+            rememberCarouselWidget(position, id).catch((error: unknown) =>
+              console.error("Weborg: failed to save carousel selection", error),
+            );
+          }}
         />
       ))}
     </div>
@@ -37,13 +72,16 @@ function WidgetSlot({
   instances,
   locked,
   carousel,
+  activeId,
+  onSelect,
 }: {
   position: Position;
   instances: WidgetInstance[];
   locked: boolean;
   carousel: boolean;
+  activeId?: string;
+  onSelect: (id: string) => void;
 }) {
-  const [activeId, setActiveId] = useState<string | null>(null);
   const available = instances.flatMap((instance) => {
     const definition = getWidget(instance.type);
     return definition ? [{ instance, definition }] : [];
@@ -83,7 +121,7 @@ function WidgetSlot({
               type="button"
               aria-label={`Show ${definition.name} (${index + 1} of ${available.length})`}
               aria-pressed={index === current}
-              onClick={() => setActiveId(instance.id)}
+              onClick={() => onSelect(instance.id)}
             />
           ))}
         </div>

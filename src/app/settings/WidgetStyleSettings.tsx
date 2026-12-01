@@ -7,6 +7,7 @@ import { WEIGHT_OPTIONS } from "./AppearanceSettings";
 interface Props {
   display: WidgetDisplay;
   pageColour: string;
+  pageHoverColour?: string;
   onChange: (display: WidgetDisplay) => void;
 }
 
@@ -14,6 +15,7 @@ interface Props {
 export default function WidgetStyleSettings({
   display,
   pageColour,
+  pageHoverColour,
   onChange,
 }: Props) {
   const set = (patch: Partial<WidgetDisplay>) => {
@@ -53,10 +55,16 @@ export default function WidgetStyleSettings({
         onChange={(scale) => set({ scale: scale === 100 ? undefined : scale })}
       />
       <OptionalColourField
-        label="Colour"
+        label="Text colour"
         value={display.colour}
         fallback={pageColour}
         onChange={(colour) => set({ colour })}
+      />
+      <OptionalColourField
+        label="Hover text colour"
+        value={display.hoverColour}
+        fallback={pageHoverColour ?? display.colour ?? pageColour}
+        onChange={(hoverColour) => set({ hoverColour })}
       />
       {hasOverrides && (
         <button type="button" className="button" onClick={() => onChange({})}>

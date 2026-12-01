@@ -1,5 +1,10 @@
 import type { CSSProperties } from "react";
 
+import {
+  normalizeColour,
+  type WidgetDisplay,
+} from "@/core/appearance/appearance";
+
 export interface LinkStyle {
   /** "plain": text links. "tiles": styled cards. */
   mode: "plain" | "tiles";
@@ -17,6 +22,8 @@ export interface LinkStyle {
   /** 0-100 */
   shadow: number;
   textColour: string;
+  textColourAuto?: boolean;
+  textHoverColour?: string;
   fontSize: number;
   fontWeight: number;
   iconSize: number;
@@ -62,11 +69,21 @@ export const plainPreset: LinkStyle = {
 
 export const PRESETS = { plain: plainPreset, glass: glassPreset } as const;
 
+export const usesDefaultLinkTextColour = (style: LinkStyle) =>
+  style.textColourAuto ??
+  (style.textColour.toLowerCase() === glassPreset.textColour ||
+    style.textColour.toLowerCase() === plainPreset.textColour);
+
 /** Fill in fields missing from older saved data. */
-export const resolveStyle = (style?: Partial<LinkStyle>): LinkStyle => ({
-  ...glassPreset,
-  ...style,
-});
+export function resolveStyle(style?: Partial<LinkStyle>): LinkStyle {
+  const { textHoverColour, ...saved } = style ?? {};
+  const hover = normalizeColour(textHoverColour);
+  return {
+    ...glassPreset,
+    ...saved,
+    ...(hover ? { textHoverColour: hover } : {}),
+  };
+}
 
 export function hexToRgba(hex: string, alpha: number): string {
   let value = hex.trim().replace(/^#/, "");
@@ -98,14 +115,17 @@ function shadowLayer(geometry: string, alpha: number): string {
 }
 
 /** CSS variables read by Links.css. */
-export function styleVars(style: LinkStyle, columns: number): CSSProperties {
+export function styleVars(
+  style: LinkStyle,
+  columns: number,
+  display: WidgetDisplay = {},
+): CSSProperties {
   const bg = style.backgroundOpacity / 100;
   const shadow = style.shadow / 50;
   const fill = (alpha: number) =>
     tint(style.background, alpha, glassPreset.background, "--tile-rgb");
   const defaultText =
-    style.textColour.toLowerCase() === glassPreset.textColour.toLowerCase() ||
-    style.textColour.toLowerCase() === plainPreset.textColour.toLowerCase();
+    style.mode === "plain" ? "var(--backdrop-text)" : "var(--tile-text)";
   return {
     "--links-columns": String(Math.max(1, Math.round(columns))),
     "--links-tile-width": `${style.tileWidth}px`,
@@ -135,11 +155,13 @@ export function styleVars(style: LinkStyle, columns: number): CSSProperties {
       shadowLayer("0 16px 28px -12px", 0.1 * shadow),
       shadowLayer("0 32px 48px -20px", 0.08 * shadow),
     ].join(", "),
-    "--links-text": defaultText
-      ? style.mode === "plain"
-        ? "var(--dashboard-text, var(--backdrop-text))"
-        : "var(--tile-text)"
+    "--links-text": usesDefaultLinkTextColour(style)
+      ? (display.colour ?? `var(--dashboard-custom-colour, ${defaultText})`)
       : style.textColour,
+    "--links-hover-text":
+      style.textHoverColour ??
+      display.hoverColour ??
+      "var(--dashboard-hover-colour, var(--links-text))",
     "--links-font-size": `${style.fontSize}px`,
     "--links-font-weight": String(style.fontWeight),
     "--links-icon-size": `${style.iconSize}px`,

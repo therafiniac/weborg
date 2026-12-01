@@ -145,30 +145,7 @@ export function RangeField({
   );
 }
 
-export function ColourField({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  const id = useId();
-  return (
-    <div className="field field--inline">
-      <label htmlFor={id}>{label}</label>
-      <input
-        id={id}
-        type="color"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      />
-    </div>
-  );
-}
-
-/** Colour picker that can be cleared back to an inherited value. */
+/** Colour picker with a reset to the supplied default or inherited value. */
 export function OptionalColourField({
   label,
   value,
@@ -184,8 +161,8 @@ export function OptionalColourField({
   const id = useId();
   return (
     <div className="field field--inline">
-      <label htmlFor={id}>
-        {label}{" "}
+      <div className="field__colour-label">
+        <label htmlFor={id}>{label}</label>
         {value ? (
           <button
             type="button"
@@ -198,7 +175,7 @@ export function OptionalColourField({
         ) : (
           <span className="hint">(default)</span>
         )}
-      </label>
+      </div>
       <input
         id={id}
         type="color"

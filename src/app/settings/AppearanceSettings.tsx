@@ -70,8 +70,17 @@ export default function AppearanceSettings({ appearance, onChange }: Props) {
         onChange={(textColour) =>
           textColour
             ? set({ textColour, textColourAuto: false })
-            : set({ textColourAuto: true })
+            : set({
+                textColour: defaultAppearance.textColour,
+                textColourAuto: true,
+              })
         }
+      />
+      <OptionalColourField
+        label="Hover text colour"
+        value={appearance.textHoverColour}
+        fallback={appearance.textColour}
+        onChange={(textHoverColour) => set({ textHoverColour })}
       />
       <SelectField<TextShadow>
         label="Text shadow"

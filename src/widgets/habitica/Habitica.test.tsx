@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { fakeBrowser } from "wxt/testing/fake-browser";
 import { hiddenContentPasswordItem } from "@/core/security/hiddenContentPassword";
@@ -7,7 +7,7 @@ import { hashPassword } from "@/core/security/password";
 import { habiticaWidget } from ".";
 import Habitica from "./Habitica";
 import HabiticaSettings from "./HabiticaSettings";
-import { habiticaAccountItem } from "./storage";
+import { habiticaAccountItem, habiticaCountsItem } from "./storage";
 
 vi.hoisted(() => {
   vi.stubEnv("WXT_HABITICA_CREATOR_ID", "11111111-1111-4111-8111-111111111111");
@@ -52,7 +52,12 @@ it("hides task content on open and restores it after unlocking a permitted tab",
   const widget = within(
     await screen.findByRole("region", { name: "Habitica tasks" }),
   );
-  expect(widget.queryByText(/hidden\./)).toBeNull();
+  const refresh = widget.getByRole("button", {
+    name: "Refresh Habitica tasks",
+  });
+  expect(refresh).toHaveAttribute("aria-busy", "true");
+  expect(refresh.querySelector("svg")).toHaveClass("refresh-icon--loading");
+  expect(widget.getByText("To-dos and habits hidden.")).toBeVisible();
   respond(
     Response.json({
       success: true,
@@ -65,6 +70,8 @@ it("hides task content on open and restores it after unlocking a permitted tab",
     }),
   );
   expect(await widget.findByText("1 to-do and 1 habit hidden.")).toBeVisible();
+  expect(refresh).toHaveAttribute("aria-busy", "false");
+  expect(refresh.querySelector("svg")).not.toHaveClass("refresh-icon--loading");
   expect(widget.queryByText("Private task")).toBeNull();
   expect(widget.queryByText("Private habit")).toBeNull();
   expect(widget.queryByRole("radio")).toBeNull();
@@ -86,6 +93,47 @@ it("hides task content on open and restores it after unlocking a permitted tab",
   );
   expect(widget.getByText("1 to-do and 1 habit hidden.")).toBeVisible();
   expect(widget.queryByText("Private task")).toBeNull();
+});
+
+it("shows the last counts on a new tab while Habitica is still loading", async () => {
+  fakeBrowser.reset();
+  const fetchMock = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(
+      Response.json({
+        success: true,
+        data: [{ id: "habit", type: "habit", text: "Private habit" }],
+      }),
+    )
+    .mockImplementation(() => new Promise(() => {}));
+  vi.stubGlobal("fetch", fetchMock);
+  await habiticaAccountItem.setValue({ userId: "demo", token: "demo-token" });
+  const widget = (
+    <Habitica
+      instance={instance}
+      data={{
+        ...habiticaWidget.defaultData,
+        hideOnOpen: true,
+        hiddenViews: ["daily", "todo"],
+      }}
+      setData={vi.fn()}
+    />
+  );
+  const { unmount } = render(widget);
+  expect(await screen.findByText("1 habit hidden.")).toBeVisible();
+  await waitFor(async () =>
+    expect(await habiticaCountsItem.getValue()).toEqual({
+      userId: "demo",
+      counts: { daily: 0, todo: 0, habit: 1 },
+    }),
+  );
+  unmount();
+
+  render(widget);
+  expect(await screen.findByText("1 habit hidden.")).toBeVisible();
+  expect(screen.queryByText("Habits hidden.", { exact: true })).toBeNull();
+  expect(screen.queryByText("Private habit")).toBeNull();
+  expect(fetchMock).toHaveBeenCalledTimes(2);
 });
 
 it("asks for site access and verifies credentials before connecting", async () => {
@@ -125,6 +173,13 @@ it("asks for site access and verifies credentials before connecting", async () =
       userId: "test-id",
       token: "test-token",
     });
+    expect(await habiticaCountsItem.getValue()).toEqual({
+      userId: "test-id",
+      counts: { daily: 0, todo: 0, habit: 0 },
+    });
+    await user.click(screen.getByRole("button", { name: "Disconnect" }));
+    await screen.findByRole("button", { name: "Connect Habitica" });
+    expect(await habiticaCountsItem.getValue()).toBeNull();
   } finally {
     permission.mockRestore();
   }
@@ -164,11 +219,12 @@ it("loads tasks, completes a Daily, and respects the allowed Habit directions", 
     token: "test-token",
   });
 
-  render(
+  const setData = vi.fn();
+  const { rerender } = render(
     <Habitica
       instance={instance}
       data={habiticaWidget.defaultData}
-      setData={vi.fn()}
+      setData={setData}
     />,
   );
   const widget = within(
@@ -179,6 +235,14 @@ it("loads tasks, completes a Daily, and respects the allowed Habit directions", 
   );
   await widget.findByRole("button", { name: "Reopen Stretch" });
   await user.click(widget.getByRole("radio", { name: "Habits" }));
+  const remembered = {
+    ...habiticaWidget.defaultData,
+    lastView: "habit",
+  } as const;
+  expect(setData).toHaveBeenCalledWith(remembered);
+  rerender(
+    <Habitica instance={instance} data={remembered} setData={setData} />,
+  );
   expect(
     widget.queryByRole("button", { name: "Score Drink water down" }),
   ).toBeNull();

@@ -68,6 +68,18 @@
   cursor: default;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .refresh-icon--loading {
+    animation: refresh-spin 1s linear infinite;
+  }
+
+  @keyframes refresh-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+}
+
 .field {
   display: grid;
   gap: 0.35rem;
@@ -78,6 +90,17 @@
 .field--inline {
   grid-template-columns: 1fr auto;
   align-items: center;
+}
+
+.field__colour-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
+}
+
+.field__colour-label .hint {
+  margin: 0;
 }
 
 .field label {

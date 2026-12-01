@@ -1,3 +1,4 @@
+import { isRecord } from "@/core/storage/guards";
 import { defineWidget } from "@/core/widgets/types";
 
 import type { HabiticaKind } from "./api";
@@ -6,6 +7,7 @@ import HabiticaSettings from "./HabiticaSettings";
 
 export interface HabiticaData {
   view: HabiticaKind;
+  lastView: HabiticaKind | null;
   maxTasks: number;
   hiddenViews: HabiticaKind[];
   hidden: boolean;
@@ -29,9 +31,13 @@ export const habiticaWidget = defineWidget<HabiticaData>({
   type: "habitica",
   name: "Habitica",
   description: "Check off Dailies and To-Dos or score Habits.",
-  dataVersion: 1,
+  dataVersion: 2,
+  migrations: {
+    2: (old) => ({ lastView: null, ...(isRecord(old) ? old : {}) }),
+  },
   defaultData: {
     view: "daily",
+    lastView: null,
     maxTasks: 8,
     hiddenViews: [],
     hidden: false,

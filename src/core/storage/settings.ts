@@ -10,6 +10,7 @@ import {
 import {
   carouselPositionsFor,
   isPosition,
+  POSITIONS,
   type Position,
 } from "@/core/layout/positions";
 
@@ -42,9 +43,10 @@ export interface Settings {
   ui: PageUi;
   widgets: WidgetInstance[];
   carouselPositions: Position[];
+  rememberCarouselPositions: Position[];
 }
 
-export const SETTINGS_VERSION = 4;
+export const SETTINGS_VERSION = 5;
 
 /**
  * Stored-data migrations, keyed by the version they upgrade to. They only
@@ -66,12 +68,17 @@ export const settingsMigrations: Record<number, (old: unknown) => unknown> = {
     carouselPositions: [],
     ...(isRecord(old) ? old : {}),
   }),
+  5: (old) => ({
+    rememberCarouselPositions: [],
+    ...(isRecord(old) ? old : {}),
+  }),
 };
 
 export const defaultSettings: Settings = {
   appearance: defaultAppearance,
   ui: defaultPageUi,
   carouselPositions: [],
+  rememberCarouselPositions: [],
   widgets: [
     {
       id: "default-clock",
@@ -138,6 +145,9 @@ export function normalizeSettings(value: unknown): Settings {
         ];
       })
     : defaultSettings.widgets;
+  const remembered = Array.isArray(value.rememberCarouselPositions)
+    ? value.rememberCarouselPositions
+    : [];
 
   return {
     appearance: normalizeAppearance(value.appearance),
@@ -146,6 +156,9 @@ export function normalizeSettings(value: unknown): Settings {
     carouselPositions: carouselPositionsFor(
       widgets,
       Array.isArray(value.carouselPositions) ? value.carouselPositions : [],
+    ),
+    rememberCarouselPositions: POSITIONS.filter((position) =>
+      remembered.includes(position),
     ),
   };
 }

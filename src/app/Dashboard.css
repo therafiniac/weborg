@@ -65,6 +65,10 @@
   background: var(--glass-fill-strong);
 }
 
+.slot__navigation button:is(:hover, :focus-visible) {
+  color: var(--dashboard-hover-colour, inherit);
+}
+
 .slot__navigation button:hover::before {
   opacity: 0.85;
 }
@@ -128,7 +132,14 @@
   font-family: var(--widget-font, inherit);
   font-size: calc(var(--widget-scale, 1) * 1em);
   font-weight: var(--widget-weight, inherit);
-  color: var(--widget-colour, inherit);
+  color: var(--widget-active-colour, var(--widget-colour, inherit));
+}
+
+.widget:is(:hover, :has(:focus-visible)) {
+  --widget-active-colour: var(
+    --widget-hover-colour,
+    var(--dashboard-hover-colour)
+  );
 }
 
 .widget__error {

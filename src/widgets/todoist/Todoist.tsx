@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { useStorageItem } from "@/core/storage/useStorageItem";
 import { useHiddenContentPassword } from "@/core/security/hiddenContentPassword";
+import { useTabWidgetHidden } from "@/core/security/TabWidgetPrivacy";
 import { useTime } from "@/core/time/useTime";
 import HiddenItems from "@/ui/HiddenItems";
 import { PasswordPrompt } from "@/ui/PasswordFields";
@@ -54,13 +55,17 @@ type Mode =
 
 function TaskList({
   token,
+  instance,
   data,
   setData,
 }: WidgetProps<TodoistData> & { token: TodoistConnection }) {
   const canWrite = typeof token === "string" || token.canWrite;
   const canDelete = typeof token === "string" || token.canDelete;
   // With hideOnOpen, each new tab starts hidden and showing is not saved
-  const [tabHidden, setTabHidden] = useState(true);
+  const [tabHidden, setTabHidden] = useTabWidgetHidden(
+    instance.id,
+    accountKey(token),
+  );
   const hidden = data.hideOnOpen ? tabHidden : data.hidden;
   const showPassword = useHiddenContentPassword();
   const [askingPassword, setAskingPassword] = useState(false);
@@ -171,7 +176,10 @@ function TaskList({
             disabled={loading}
             onClick={() => void reload()}
           >
-            <RefreshCw size={14} className={loading ? "todoist__spin" : ""} />
+            <RefreshCw
+              size={14}
+              className={loading ? "refresh-icon--loading" : undefined}
+            />
           </button>
         </span>
       </header>

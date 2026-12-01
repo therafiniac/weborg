@@ -11,7 +11,7 @@ import {
   HABITICA_ORIGIN,
   HABITICA_SETTINGS_URL,
 } from "./api";
-import { habiticaAccountItem } from "./storage";
+import { habiticaAccountItem, saveHabiticaConnection } from "./storage";
 import { habiticaViews, visibleHabiticaViews, type HabiticaData } from ".";
 
 export default function HabiticaSettings({
@@ -36,8 +36,8 @@ export default function HabiticaSettings({
     try {
       if (!(await requestIntegrationAccess(HABITICA_ORIGIN)))
         throw new Error("Allow Weborg to reach Habitica to load tasks.");
-      await fetchHabiticaTasks(credentials);
-      await habiticaAccountItem.setValue(credentials);
+      const tasks = await fetchHabiticaTasks(credentials);
+      await saveHabiticaConnection(credentials, tasks);
       setUserId("");
       setToken("");
     } catch (cause) {
@@ -74,8 +74,7 @@ export default function HabiticaSettings({
               type="button"
               className="button button--danger"
               onClick={() => {
-                void habiticaAccountItem
-                  .setValue(null)
+                void saveHabiticaConnection(null)
                   .then(() => setError(""))
                   .catch(() => setError("Could not disconnect Habitica."));
               }}
@@ -138,7 +137,7 @@ export default function HabiticaSettings({
         label="Default view"
         options={visibleViews}
         value={defaultView.value}
-        onChange={(view) => setData({ ...data, view })}
+        onChange={(view) => setData({ ...data, view, lastView: null })}
       />
       <fieldset className="habitica-settings__tabs">
         <legend>Visible tabs</legend>
@@ -162,7 +161,11 @@ export default function HabiticaSettings({
                 const view = next.has(defaultView.value)
                   ? defaultView.value
                   : visibleHabiticaViews(hiddenViews)[0]!.value;
-                setData({ ...data, view, hiddenViews });
+                const lastView =
+                  data.lastView && next.has(data.lastView)
+                    ? data.lastView
+                    : null;
+                setData({ ...data, view, hiddenViews, lastView });
               }}
             />
           );

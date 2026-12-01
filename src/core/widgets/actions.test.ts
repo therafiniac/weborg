@@ -14,6 +14,7 @@ const settings: Settings = {
   appearance: defaultAppearance,
   ui: { locked: false, widgetsHidden: false },
   carouselPositions: [],
+  rememberCarouselPositions: [],
   widgets: [
     { id: "a", type: "text", position: "top-left", order: 0, display: {} },
     { id: "b", type: "text", position: "top-left", order: 1, display: {} },

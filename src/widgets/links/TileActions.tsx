@@ -97,14 +97,16 @@ export default function TileActions({
   );
 }
 
-function TileEditor({
+export function TileEditor({
   item,
   title,
+  create = false,
   onSave,
   onClose,
 }: {
   item: Item;
   title: string;
+  create?: boolean;
   onSave: (patch: TilePatch) => void;
   onClose: () => void;
 }) {
@@ -116,16 +118,17 @@ function TileEditor({
   const link = item.kind === "link";
   const address = link ? normalizeUrl(url) : null;
   const invalid = submitted && link && !address;
+  const confirmDisabled = uploading || (create && !name.trim());
 
   return (
     <TileDialog
       title={title}
-      confirmLabel="Save"
-      confirmDisabled={uploading}
+      confirmLabel={create ? "Create" : "Save"}
+      confirmDisabled={confirmDisabled}
       onClose={onClose}
       onConfirm={(dismiss) => {
         setSubmitted(true);
-        if (uploading || (link && !address)) return;
+        if (confirmDisabled || (link && !address)) return;
         dismiss();
         onSave({
           name: name.trim(),

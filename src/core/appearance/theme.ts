@@ -1,6 +1,6 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useSyncExternalStore } from "react";
 
-import type { ResolvedTheme, ThemeChoice } from "./appearance";
+import type { Appearance, ResolvedTheme, ThemeChoice } from "./appearance";
 
 const QUERY = "(prefers-color-scheme: light)";
 
@@ -24,4 +24,19 @@ export function useApplyTheme(theme: ResolvedTheme) {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
+}
+
+/** Share explicit page colours with widgets and popovers rendered into body. */
+export function usePageTextColours(appearance: Appearance) {
+  const regular = appearance.textColourAuto ? undefined : appearance.textColour;
+  const hover = appearance.textHoverColour;
+  useLayoutEffect(() => {
+    const { style } = document.documentElement;
+    style.setProperty("--dashboard-custom-colour", regular ?? "");
+    style.setProperty("--dashboard-hover-colour", hover ?? "");
+    return () => {
+      style.removeProperty("--dashboard-custom-colour");
+      style.removeProperty("--dashboard-hover-colour");
+    };
+  }, [regular, hover]);
 }

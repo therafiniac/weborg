@@ -14,11 +14,13 @@ describe("appearance", () => {
     expect(normalizeAppearance(undefined)).toEqual(defaultAppearance);
     const a = normalizeAppearance({
       textColour: "red; background: url(x)",
+      textHoverColour: "red; background: url(x)",
       textShadow: "huge",
       textScale: 999,
       edgePadding: -4,
     });
     expect(a.textColour).toBe("#ffffff");
+    expect(a.textHoverColour).toBeUndefined();
     expect(a.textShadow).toBe("soft");
     expect(a.textScale).toBe(200);
     expect(a.edgePadding).toBe(0);
@@ -26,8 +28,13 @@ describe("appearance", () => {
 
   it("only keeps valid widget overrides", () => {
     expect(
-      normalizeDisplay({ colour: "#ABCDEF", scale: 1000, fontFamily: " " }),
-    ).toEqual({ colour: "#ABCDEF", scale: 300 });
+      normalizeDisplay({
+        colour: "#ABCDEF",
+        hoverColour: "#567890",
+        scale: 1000,
+        fontFamily: " ",
+      }),
+    ).toEqual({ colour: "#ABCDEF", hoverColour: "#567890", scale: 300 });
     expect(normalizeDisplay("junk")).toEqual({});
   });
 
@@ -97,6 +104,7 @@ describe("settings v2 migration", () => {
       appearance: defaultAppearance,
       ui: { locked: false, widgetsHidden: false },
       carouselPositions: [],
+      rememberCarouselPositions: [],
       widgets: [],
     });
   });

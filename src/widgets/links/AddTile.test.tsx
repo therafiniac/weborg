@@ -110,9 +110,6 @@ describe("+ tile", () => {
     await user.click(screen.getByRole("button", { name: "Add a link" }));
     const dialog = screen.getByRole("dialog", { name: "Add a link" });
     expect(dialog).toHaveTextContent("choose Folder to group several links");
-
-    await user.click(within(dialog).getByRole("radio", { name: "Folder" }));
-    expect(dialog).toHaveTextContent("A folder groups links under one tile");
   });
 
   it("shows no folder hint inside a folder, where folders cannot go", async () => {
@@ -207,6 +204,26 @@ describe("page drag and drop", () => {
 describe("+ tile: new folders", () => {
   beforeEach(() => {
     updates.mockClear();
+    Object.defineProperties(HTMLDialogElement.prototype, {
+      showModal: {
+        configurable: true,
+        value(this: HTMLDialogElement) {
+          this.open = true;
+          this.querySelector("input")?.focus();
+        },
+      },
+      close: {
+        configurable: true,
+        value(this: HTMLDialogElement) {
+          this.open = false;
+        },
+      },
+    });
+  });
+
+  afterEach(() => {
+    Reflect.deleteProperty(HTMLDialogElement.prototype, "showModal");
+    Reflect.deleteProperty(HTMLDialogElement.prototype, "close");
   });
 
   it("creates a folder from the page", async () => {
@@ -214,12 +231,14 @@ describe("+ tile: new folders", () => {
     render(<Harness />);
     await user.click(screen.getByRole("button", { name: "Add a link" }));
     await user.click(screen.getByRole("radio", { name: "Folder" }));
-    const name = screen.getByLabelText("Folder name");
+    const dialog = screen.getByRole("dialog", { name: "New folder" });
+    expect(dialog).toHaveClass("links__dialog");
+    const name = within(dialog).getByLabelText("Folder name");
     expect(name).toHaveFocus();
     expect(screen.getByRole("button", { name: "Create" })).toBeDisabled();
 
     await user.click(screen.getByRole("button", { name: "Icon library" }));
-    await user.click(screen.getByRole("radio", { name: "Book open" }));
+    await user.click(within(dialog).getByRole("radio", { name: "Book open" }));
     await user.type(name, "Reading{Enter}");
     expect(latest().items.at(-1)).toMatchObject({
       kind: "folder",
@@ -238,6 +257,20 @@ describe("+ tile: new folders", () => {
       screen.getByRole("button", { name: "Add a link to Work" }),
     );
     expect(screen.queryByRole("radio", { name: "Folder" })).toBeNull();
+  });
+
+  it("cancels folder creation and returns focus to the add tile", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    const add = screen.getByRole("button", { name: "Add a link" });
+    await user.click(add);
+    await user.click(screen.getByRole("radio", { name: "Folder" }));
+    const dialog = within(screen.getByRole("dialog", { name: "New folder" }));
+    await user.type(dialog.getByLabelText("Folder name"), "Discard me");
+    await user.click(dialog.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(updates).not.toHaveBeenCalled();
+    expect(add).toHaveFocus();
   });
 
   it("saves an uploaded icon with a new folder and shows it on the tile", async () => {
