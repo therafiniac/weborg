@@ -16,6 +16,7 @@ import { accountKey, type TodoistConnection } from "./connection";
 import { tokenItem } from "./storage";
 import TaskForm from "./TaskForm";
 import TaskRow from "./TaskRow";
+import TodoistAccount from "./TodoistAccount";
 import { useLabels, useProjects } from "./useProjects";
 import { useTasks } from "./useTasks";
 import ViewMenu from "./ViewMenu";
@@ -42,9 +43,10 @@ export default function Todoist(props: WidgetProps<TodoistData>) {
       {token ? (
         <TaskList key={accountKey(token)} token={token} {...props} />
       ) : (
-        <p className="todoist__message">
-          Connect Todoist in this widget's settings.
-        </p>
+        <>
+          <h2 className="todoist__title">Todoist</h2>
+          <TodoistAccount connection={token} />
+        </>
       )}
     </section>
   );

@@ -18,6 +18,7 @@ import SegmentedControl from "@/ui/SegmentedControl";
 import { PasswordPrompt } from "@/ui/PasswordFields";
 
 import { visibleHabiticaViews, type HabiticaData } from ".";
+import HabiticaAccountSettings from "./HabiticaAccountSettings";
 import {
   fetchHabiticaTasks,
   habiticaAvailable,
@@ -65,17 +66,40 @@ export default function Habitica({
           data={data}
           setData={setData}
         />
+      ) : habiticaAvailable ? (
+        <HabiticaSetup />
       ) : (
         <>
           <h2>Habitica</h2>
           <p className="habitica__message">
-            {habiticaAvailable
-              ? "Connect Habitica in this widget's settings."
-              : "Habitica is unavailable in this build."}
+            Habitica is unavailable in this build.
           </p>
         </>
       )}
     </section>
+  );
+}
+
+function HabiticaSetup() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <h2>Habitica</h2>
+      {open ? (
+        <HabiticaAccountSettings onCancel={() => setOpen(false)} />
+      ) : (
+        <div>
+          <button
+            type="button"
+            className="button button--primary"
+            onClick={() => setOpen(true)}
+          >
+            Connect Habitica
+          </button>
+        </div>
+      )}
+    </>
   );
 }
 
@@ -168,20 +192,23 @@ function HabiticaTasks({
     visibleViews.find((option) => option.value === data.view) ??
     visibleViews[0]!;
   const currentView = selectedView.value;
-  const availableTasks = tasks?.filter(
-    (task) => task.kind !== "todo" || !task.completed,
-  );
-  const shown = availableTasks?.filter((task) => task.kind === currentView);
+  const shown = tasks?.filter((task) => {
+    if (task.kind !== currentView) return false;
+    if (task.kind === "todo") return !task.completed;
+    return task.kind !== "daily" || task.dueToday;
+  });
   const counts = hidden
     ? tasks
       ? countHabiticaItems(tasks)
       : cachedCounts
     : null;
-  const hiddenLabels = visibleViews.map(({ value }) => {
-    if (!counts) return hiddenItemNames[value][1];
-    const count = counts[value];
-    return `${count} ${hiddenItemNames[value][count === 1 ? 0 : 1]}`;
-  });
+  const hiddenItems = visibleViews.map(({ value }) => ({
+    names: hiddenItemNames[value],
+    count: value === "daily" ? counts?.dueDaily : counts?.[value],
+  }));
+  const hiddenLabels = hiddenItems.map(({ count, names }) =>
+    count === undefined ? names[1] : `${count} ${names[count === 1 ? 0 : 1]}`,
+  );
   const hiddenSummary = hiddenList.format(hiddenLabels);
 
   const score = async (task: HabiticaTask, direction: ScoreDirection) => {
@@ -283,9 +310,9 @@ function HabiticaTasks({
         ) : (
           <HiddenItems
             count={
-              counts
-                ? visibleViews.reduce(
-                    (total, { value }) => total + counts[value],
+              hiddenItems.every(({ count }) => count !== undefined)
+                ? hiddenItems.reduce(
+                    (total, { count }) => total + (count ?? 0),
                     0,
                   )
                 : null
@@ -316,7 +343,9 @@ function HabiticaTasks({
           )}
           {!loading && shown?.length === 0 && (
             <p className="habitica__message">
-              No {selectedView.label.toLowerCase()} to show.
+              {currentView === "daily"
+                ? "No Dailies scheduled for today."
+                : `No ${selectedView.label.toLowerCase()} to show.`}
             </p>
           )}
           {shown && shown.length > 0 && (

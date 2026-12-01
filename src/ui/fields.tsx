@@ -50,6 +50,7 @@ export function TextField({
   type = "text",
   hint,
   invalid,
+  disabled,
 }: {
   label: string;
   value: string;
@@ -58,6 +59,7 @@ export function TextField({
   type?: "text" | "url" | "search" | "password";
   hint?: ReactNode;
   invalid?: boolean;
+  disabled?: boolean;
 }) {
   const id = useId();
   const hintId = useId();
@@ -69,6 +71,7 @@ export function TextField({
         type={type}
         value={value}
         placeholder={placeholder}
+        disabled={disabled}
         aria-invalid={invalid || undefined}
         aria-describedby={hint ? hintId : undefined}
         onChange={(event) => onChange(event.target.value)}

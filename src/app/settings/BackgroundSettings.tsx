@@ -1,6 +1,6 @@
 import { RotateCcw } from "lucide-react";
 
-import { getBackground } from "@/backgrounds";
+import { backgrounds, getBackground } from "@/backgrounds";
 import {
   defaultBackground,
   type BackgroundKind,
@@ -57,9 +57,10 @@ export default function BackgroundSettings({ settings, onChange }: Props) {
         value={settings.kind}
         options={[
           { value: "dynamic", label: "Dynamic" },
-          { value: "colour", label: "Colour" },
-          { value: "gradient", label: "Gradient" },
-          { value: "image", label: "Image" },
+          ...backgrounds.map(({ kind, name }) => ({
+            value: kind,
+            label: name,
+          })),
         ]}
         onChange={(kind) => onChange({ ...settings, kind })}
       />
@@ -128,10 +129,10 @@ export default function BackgroundSettings({ settings, onChange }: Props) {
         </p>
       )}
 
-      {/* Images have no presets: upload and fit are the main controls */}
-      {settings.kind === "image" && definition && (
-        <definition.Settings settings={settings} onChange={onChange} />
-      )}
+      {(settings.kind === "image" || settings.kind === "weather") &&
+        definition && (
+          <definition.Settings settings={settings} onChange={onChange} />
+        )}
 
       {(settings.kind === "colour" || settings.kind === "gradient") &&
         definition && (

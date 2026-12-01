@@ -85,8 +85,16 @@
   flex: none;
 }
 
-.habitica__feedback--down svg {
+.habitica__feedback--up {
+  color: var(--on-glass-success);
+}
+
+.habitica__feedback--down {
   color: var(--on-glass-danger);
+}
+
+.habitica__feedback:is(.habitica__feedback--up, .habitica__feedback--down) {
+  background: color-mix(in srgb, currentColor 10%, var(--glass-fill-strong));
 }
 
 .habitica__list {

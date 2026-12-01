@@ -16,7 +16,7 @@ Free and open source. No Weborg account, analytics, or tracking.
 ## Features
 
 - **Widgets you place anywhere:** clock, greeting, search, quick links,
-  notes, text, Todoist and Habitica, in nine screen positions.
+  notes, text, Todoist, Habitica, Google Calendar and Weather, in nine screen positions.
 - **Position layouts:** stack widgets or show them one at a time with a
   carousel of up to five widgets. Enable a carousel for any position or all
   nine under **Settings → Widgets → Position layout**.
@@ -27,6 +27,14 @@ Free and open source. No Weborg account, analytics, or tracking.
   Quick Add syntax with live highlighting (`tomorrow 5pm #Work @call p1`).
 - **Habitica:** connect with your Habitica User ID and API token, then
   complete Dailies and To-Dos or score Habits.
+- **Google Calendar:** view your events in Month, Week, Day, and Agenda layouts.
+  Add each calendar's [secret iCal address](https://support.google.com/calendar/answer/37648)
+  in the widget settings, where you can choose which calendars to show, set their
+  colors, and adjust the widget's width and height. Open Google Calendar to make
+  changes to events.
+- **Weather:** add a widget for current conditions, temperatures, and a seven-day
+  forecast. Choose **Weather** under Background for a gradient that follows the
+  same city's conditions and daylight. Each feature can be used independently.
 - **Light, dark or system theme**, with a one-click switch in the corner.
 - **Backgrounds:** dynamic presets that change with the theme, colours,
   gradients, or your own image (optionally a different one per theme).
@@ -99,27 +107,35 @@ Everything you set up stays in your browser. Weborg has no servers and
 collects nothing. It only talks to other sites when a feature you turn on
 needs to:
 
-| Feature              | Request                                                            | What is sent                        |
-| -------------------- | ------------------------------------------------------------------ | ----------------------------------- |
-| Quick link icons     | `icons.duckduckgo.com` (off by default)                            | Each link's domain                  |
-| Search               | Your chosen search engine, on submit                               | Your search                         |
-| Todoist              | `app.todoist.com` during sign-in, `api.todoist.com` once connected | Authorization, tokens and task data |
-| Habitica (connected) | `habitica.com`                                                     | User ID, API token and task actions |
+| Feature              | Request                                                            | What is sent                              |
+| -------------------- | ------------------------------------------------------------------ | ----------------------------------------- |
+| Quick link icons     | `icons.duckduckgo.com` (off by default)                            | Each link's domain                        |
+| Search               | Your chosen search engine, on submit                               | Your search                               |
+| Todoist              | `app.todoist.com` during sign-in, `api.todoist.com` once connected | Authorization, tokens and task data       |
+| Habitica (connected) | `habitica.com`                                                     | User ID, API token and task actions       |
+| Google Calendar      | `calendar.google.com`                                              | The private iCal link you add             |
+| Weather              | `geocoding-api.open-meteo.com` and `api.open-meteo.com`            | City search and chosen city's coordinates |
 
 - Account credentials and any passwords stay on this device: never synced
   and never included in backups. Passwords are stored only as salted
   hashes.
+- Private calendar links and cached events stay on this device and are excluded
+  from Weborg backups.
+- The selected weather city and cached forecast are stored on this device and
+  excluded from backups. Forecasts are provided by [Open-Meteo](https://open-meteo.com/).
 - Passwords keep out people glancing at your screen, not someone with
   access to your computer; nothing is encrypted.
 
 ### Permissions
 
-| Permission                   | Why                                             |
-| ---------------------------- | ----------------------------------------------- |
-| `storage`                    | Save your settings                              |
-| `identity`                   | Open Todoist's sign-in flow on request          |
-| `api.todoist.com` (optional) | Asked only when you connect the Todoist widget  |
-| `habitica.com` (optional)    | Asked only when you connect the Habitica widget |
+| Permission                       | Why                                             |
+| -------------------------------- | ----------------------------------------------- |
+| `storage`                        | Save your settings                              |
+| `identity`                       | Open Todoist's sign-in flow on request          |
+| `api.todoist.com` (optional)     | Asked only when you connect the Todoist widget  |
+| `habitica.com` (optional)        | Asked only when you connect the Habitica widget |
+| `calendar.google.com` (optional) | Asked when you add a private calendar link      |
+| Open-Meteo domains (optional)    | Asked when you search for a weather city        |
 
 ## Development
 
@@ -142,7 +158,8 @@ npm run dev:firefox    # Firefox
 | `npm run zip` / `zip:firefox`     | Store-ready zip                         |
 | `npm run check`                   | Typecheck, lint, format check and tests |
 
-Built with [WXT](https://wxt.dev), React, TypeScript and Vitest. See
+Built with [WXT](https://wxt.dev), React, TypeScript and Vitest. Calendar parsing
+uses [ical.js](https://github.com/kewisch/ical.js) under the [MPL 2.0](public/licenses/ical.js.txt). See
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how it fits together.
 
 ### Rebuilding the Firefox Add-on

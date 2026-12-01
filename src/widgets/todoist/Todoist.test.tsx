@@ -228,10 +228,16 @@ describe("Todoist widget", () => {
   });
 
   it("asks to connect when there is no token", async () => {
+    vi.mocked(api.requestHostAccess).mockResolvedValueOnce(false);
     render(<Todoist instance={instance} data={data} setData={vi.fn()} />);
-    expect(
-      await screen.findByText(/Connect Todoist in this widget's settings/),
-    ).toBeInTheDocument();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Connect Todoist" }),
+    );
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Weborg needs permission",
+    );
+    await userEvent.click(screen.getByText("Use an API token instead"));
+    expect(screen.getByLabelText("Todoist API token")).toBeVisible();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

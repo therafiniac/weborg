@@ -12,6 +12,9 @@ import {
   type ImageVariant,
 } from "@/core/background/imageStore";
 import { averageColour, backdropFor } from "@/core/background/tone";
+import { weatherGradient } from "@/core/background/weatherGradient";
+import { weatherCondition } from "@/core/weather/conditions";
+import { useWeather } from "@/core/weather/useWeather";
 
 import "./Background.css";
 
@@ -22,7 +25,11 @@ export default function Background({
   settings: BackgroundSettings;
   theme: ResolvedTheme;
 }) {
-  const resolved = resolveBackground(settings, theme);
+  const { forecast } = useWeather(settings.kind === "weather");
+  const weather = forecast
+    ? weatherGradient(weatherCondition(forecast.code), forecast.day, theme)
+    : undefined;
+  const resolved = resolveBackground(settings, theme, weather);
   const image = resolved.type === "image" ? resolved : null;
   const { url, colour } = useBackgroundImage(
     image?.variant ?? null,

@@ -124,7 +124,7 @@ it("shows the last counts on a new tab while Habitica is still loading", async (
   await waitFor(async () =>
     expect(await habiticaCountsItem.getValue()).toEqual({
       userId: "demo",
-      counts: { daily: 0, todo: 0, habit: 1 },
+      counts: { dueDaily: 0, todo: 0, habit: 1 },
     }),
   );
   unmount();
@@ -134,6 +134,48 @@ it("shows the last counts on a new tab while Habitica is still loading", async (
   expect(screen.queryByText("Habits hidden.", { exact: true })).toBeNull();
   expect(screen.queryByText("Private habit")).toBeNull();
   expect(fetchMock).toHaveBeenCalledTimes(2);
+});
+
+it("connects from the dashboard using the Habitica credentials form", async () => {
+  fakeBrowser.reset();
+  const user = userEvent.setup();
+  const permission = vi
+    .spyOn(fakeBrowser.permissions, "request")
+    .mockImplementation(async () => true);
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => Response.json({ success: true, data: [] })),
+  );
+  try {
+    render(
+      <Habitica
+        instance={instance}
+        data={habiticaWidget.defaultData}
+        setData={vi.fn()}
+      />,
+    );
+    await user.click(
+      await screen.findByRole("button", { name: "Connect Habitica" }),
+    );
+    expect(permission).not.toHaveBeenCalled();
+    await user.type(
+      screen.getByLabelText("Habitica User ID"),
+      "dashboard-user",
+    );
+    await user.type(
+      screen.getByLabelText("Habitica API token"),
+      "dashboard-token",
+    );
+    await user.click(screen.getByRole("button", { name: "Connect Habitica" }));
+    expect(
+      await screen.findByRole("button", { name: "Refresh Habitica tasks" }),
+    ).toBeInTheDocument();
+    expect(await habiticaAccountItem.getValue()).toMatchObject({
+      userId: "dashboard-user",
+    });
+  } finally {
+    permission.mockRestore();
+  }
 });
 
 it("asks for site access and verifies credentials before connecting", async () => {
@@ -175,7 +217,7 @@ it("asks for site access and verifies credentials before connecting", async () =
     });
     expect(await habiticaCountsItem.getValue()).toEqual({
       userId: "test-id",
-      counts: { daily: 0, todo: 0, habit: 0 },
+      counts: { dueDaily: 0, todo: 0, habit: 0 },
     });
     await user.click(screen.getByRole("button", { name: "Disconnect" }));
     await screen.findByRole("button", { name: "Connect Habitica" });
@@ -194,7 +236,21 @@ it("loads tasks, completes a Daily, and respects the allowed Habit directions", 
       Response.json({
         success: true,
         data: [
-          { _id: "d1", type: "daily", text: "Stretch", completed: false },
+          {
+            _id: "d1",
+            type: "daily",
+            text: "Stretch",
+            completed: false,
+            isDue: true,
+          },
+          {
+            _id: "d2",
+            type: "daily",
+            text: "Read",
+            completed: true,
+            isDue: true,
+          },
+          { _id: "d3", type: "daily", text: "Weekend walk", isDue: false },
           {
             id: "h1",
             type: "habit",
@@ -234,6 +290,9 @@ it("loads tasks, completes a Daily, and respects the allowed Habit directions", 
     await widget.findByRole("button", { name: "Complete Stretch" }),
   );
   await widget.findByRole("button", { name: "Reopen Stretch" });
+  expect(widget.getByRole("button", { name: "Reopen Read" })).toBeVisible();
+  expect(widget.queryByText("Weekend walk")).toBeNull();
+  expect(widget.queryByRole("button", { name: "Show all Dailies" })).toBeNull();
   await user.click(widget.getByRole("radio", { name: "Habits" }));
   const remembered = {
     ...habiticaWidget.defaultData,
@@ -266,6 +325,9 @@ it("loads tasks, completes a Daily, and respects the allowed Habit directions", 
     "/api/v3/tasks/h1/score/up",
     "/api/v3/tasks/h2/score/down",
   ]);
+  expect(
+    new URL(String(fetchMock.mock.calls[0]![0])).searchParams.get("dueDate"),
+  ).toMatch(/^\d{4}-\d{2}-\d{2}T/);
   expect(fetchMock.mock.calls[0]![1]?.headers).toMatchObject({
     "X-API-User": "account-id",
     "X-API-Key": "test-token",

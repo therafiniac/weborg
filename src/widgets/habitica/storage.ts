@@ -8,7 +8,9 @@ export const habiticaAccountItem = storage.defineItem<HabiticaAccount | null>(
   { fallback: null },
 );
 
-export type HabiticaCounts = Record<HabiticaKind, number>;
+export type HabiticaCounts = Record<Exclude<HabiticaKind, "daily">, number> & {
+  dueDaily?: number;
+};
 
 // Counts are enough to render the hidden view before the network responds.
 export const habiticaCountsItem = storage.defineItem<{
@@ -19,9 +21,13 @@ export const habiticaCountsItem = storage.defineItem<{
 export function countHabiticaItems(
   tasks: readonly HabiticaTask[],
 ): HabiticaCounts {
-  const counts = { daily: 0, todo: 0, habit: 0 };
+  const counts = { todo: 0, habit: 0, dueDaily: 0 };
   for (const task of tasks) {
-    if (task.kind !== "todo" || !task.completed) counts[task.kind]++;
+    if (task.kind === "daily") {
+      if (task.dueToday) counts.dueDaily++;
+    } else if (task.kind !== "todo" || !task.completed) {
+      counts[task.kind]++;
+    }
   }
   return counts;
 }

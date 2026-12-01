@@ -12,6 +12,7 @@ export const BACKGROUND_KINDS = [
   "colour",
   "gradient",
   "image",
+  "weather",
 ] as const;
 export type BackgroundKind = (typeof BACKGROUND_KINDS)[number];
 
@@ -134,8 +135,12 @@ export type ResolvedBackground =
 export function resolveBackground(
   settings: BackgroundSettings,
   theme: Theme,
+  weather?: Fill,
 ): ResolvedBackground {
+  if (settings.kind === "weather" && weather) return weather;
+
   switch (settings.kind) {
+    case "weather":
     case "dynamic": {
       const preset =
         getDynamicPreset(settings.dynamic) ??

@@ -31,9 +31,15 @@ export const habiticaWidget = defineWidget<HabiticaData>({
   type: "habitica",
   name: "Habitica",
   description: "Check off Dailies and To-Dos or score Habits.",
-  dataVersion: 2,
+  dataVersion: 4,
   migrations: {
     2: (old) => ({ lastView: null, ...(isRecord(old) ? old : {}) }),
+    4: (old) => {
+      if (!isRecord(old)) return old;
+      const next = { ...old };
+      delete next.showAllDailies;
+      return next;
+    },
   },
   defaultData: {
     view: "daily",
