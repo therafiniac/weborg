@@ -45,7 +45,9 @@ export default function AddLinkPopover({
         item={draftFolder}
         title="New folder"
         create
-        onSave={({ name, icon }) => onAddFolder({ ...draftFolder, name, icon })}
+        onSave={({ name, icon, tabColour, tintTabPanel }) =>
+          onAddFolder({ ...draftFolder, name, icon, tabColour, tintTabPanel })
+        }
         onClose={() => {
           onClose();
           anchor?.focus();

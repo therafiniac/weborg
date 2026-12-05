@@ -3,9 +3,11 @@ import FontField from "@/ui/FontField";
 import { OptionalColourField, RangeField, SelectField } from "@/ui/fields";
 
 import { WEIGHT_OPTIONS } from "./AppearanceSettings";
+import WidgetSurfaceField from "./WidgetSurfaceField";
 
 interface Props {
   display: WidgetDisplay;
+  supportsSurface: boolean;
   pageColour: string;
   pageHoverColour?: string;
   onChange: (display: WidgetDisplay) => void;
@@ -14,6 +16,7 @@ interface Props {
 /** Per-widget overrides; anything unset follows the page appearance. */
 export default function WidgetStyleSettings({
   display,
+  supportsSurface,
   pageColour,
   pageHoverColour,
   onChange,
@@ -26,11 +29,20 @@ export default function WidgetStyleSettings({
         delete next[key];
     onChange(next);
   };
-  const hasOverrides = Object.keys(display).length > 0;
+  const hasOverrides = Object.keys(display).some(
+    (key) => key !== "surface" || supportsSurface,
+  );
 
   return (
     <details className="settings-details">
       <summary>Style {hasOverrides && "(customised)"}</summary>
+      {supportsSurface && (
+        <WidgetSurfaceField
+          value={display.surface}
+          onChange={(surface) => set({ surface })}
+          perWidget
+        />
+      )}
       <FontField
         value={display.fontFamily ?? ""}
         defaultLabel="Same as page"

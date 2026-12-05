@@ -27,6 +27,7 @@ function WeatherSettings({ data, setData }: WidgetSettingsProps<WeatherData>) {
 
 export const weatherWidget = defineWidget<WeatherData>({
   type: "weather",
+  surface: "card",
   name: "Weather",
   description: "Current conditions and a seven-day forecast.",
   defaultData: { unit: "c" },

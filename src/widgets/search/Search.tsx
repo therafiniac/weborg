@@ -20,10 +20,15 @@ export default function Search({ data }: WidgetProps<SearchData>) {
   };
 
   return (
-    <form className="search" role="search" onSubmit={handleSubmit}>
+    <form
+      className="search"
+      data-widget-surface-container
+      role="search"
+      onSubmit={handleSubmit}
+    >
       <SearchIcon className="search__icon" size={18} aria-hidden />
       <input
-        className="search__input"
+        className="search__input widget-surface"
         type="search"
         value={query}
         placeholder={label}

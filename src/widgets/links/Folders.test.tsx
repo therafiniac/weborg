@@ -22,6 +22,7 @@ const data: LinksData = {
       id: "f",
       name: "Work",
       icon: "briefcase",
+      tabColour: "#89dceb",
       links: [
         { kind: "link", id: "b", url: "b.test", name: "Bravo", icon: "auto" },
       ],
@@ -48,6 +49,9 @@ describe("Quick Links folders", () => {
     render(<Links instance={instance} data={data} setData={() => {}} />);
 
     const tile = screen.getByRole("button", { name: "Work folder, 1 link" });
+    expect(tile.style.getPropertyValue("--links-folder-colour")).toBe(
+      "#89dceb",
+    );
     await user.click(tile);
     const dialog = screen.getByRole("dialog", { name: "Work" });
     expect(within(dialog).getByRole("link", { name: "Bravo" })).toHaveAttribute(

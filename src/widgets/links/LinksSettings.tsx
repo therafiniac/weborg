@@ -13,6 +13,7 @@ import "./LinksSettings.css";
 export default function LinksSettings({
   data,
   setData,
+  surface,
 }: WidgetSettingsProps<LinksData>) {
   const [tab, setTab] = useState("links");
   return (
@@ -39,10 +40,12 @@ export default function LinksSettings({
           },
           {
             id: "style",
-            label: "Style",
+            label: "Details",
             content: (
               <StyleEditor
                 style={resolveStyle(data.style)}
+                surface={surface}
+                tabs={data.layout === "tabs"}
                 onChange={(style) => setData({ ...data, style })}
               />
             ),

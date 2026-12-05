@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
 
+import type { WidgetSurface } from "@/core/appearance/appearance";
 import type { WidgetInstance } from "@/core/storage/settings";
 
 export interface WidgetProps<Data> {
@@ -9,6 +10,8 @@ export interface WidgetProps<Data> {
   setData: (data: Data) => void;
   /** Page is locked: widgets should not offer adding, dragging or editing. */
   locked?: boolean;
+  /** Effective dashboard or widget override, if one is set. */
+  surface?: WidgetSurface;
 }
 
 export type WidgetSettingsProps<Data> = WidgetProps<Data>;
@@ -25,6 +28,8 @@ export interface WidgetDefinition<Data extends object = object> {
   migrations?: Record<number, (old: unknown) => unknown>;
   Component: ComponentType<WidgetProps<Data>>;
   Settings?: ComponentType<WidgetSettingsProps<Data>>;
+  /** A shared card surface, or a surface painted by the widget itself. */
+  surface?: "card" | "custom";
   /**
    * Give the widget's settings their own tab in the settings panel instead
    * of nesting them in the Widgets list. For widgets with lots of options.

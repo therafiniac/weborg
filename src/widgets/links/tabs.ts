@@ -1,3 +1,5 @@
+import { normalizeColour } from "@/core/appearance/appearance";
+
 import type { Item, Link } from "./model";
 
 export const LOOSE_TAB_ID = "loose-links";
@@ -6,6 +8,8 @@ export interface Tab {
   id: string;
   name: string;
   icon: string;
+  colour?: string;
+  tintPanel?: boolean;
   links: Link[];
 }
 
@@ -22,6 +26,8 @@ export function buildTabs(items: readonly Item[]): Tab[] {
             id: item.id,
             name: item.name || "Folder",
             icon: item.icon,
+            colour: normalizeColour(item.tabColour),
+            tintPanel: item.tintTabPanel === true,
             links: item.links,
           },
         ]

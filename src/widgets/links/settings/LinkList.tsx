@@ -8,6 +8,7 @@ import { isIconName, NamedIcon } from "../icons";
 import type { Folder, Link } from "../model";
 import { isUploadedIcon } from "../uploadedIcon";
 import { hostname, linkLabel, normalizeUrl } from "../url";
+import FolderTabColourField from "./FolderTabColourField";
 import IconPicker from "./IconPicker";
 
 function RowIcon({ link }: { link: Link }) {
@@ -181,7 +182,11 @@ interface FolderRowProps extends DragProps {
   onToggleCollapsed: () => void;
   onEdit: () => void;
   onDone: () => void;
-  onChange: (patch: Partial<Pick<Folder, "name" | "icon">>) => void;
+  onChange: (
+    patch: Partial<
+      Pick<Folder, "name" | "icon" | "tabColour" | "tintTabPanel">
+    >,
+  ) => void;
 }
 
 export function FolderRow({
@@ -261,6 +266,12 @@ export function FolderRow({
             label="Folder name"
             value={folder.name}
             onChange={(name) => onChange({ name })}
+          />
+          <FolderTabColourField
+            value={folder.tabColour}
+            onChange={(tabColour) => onChange({ tabColour })}
+            tintPanel={folder.tintTabPanel === true}
+            onTintPanelChange={(tintTabPanel) => onChange({ tintTabPanel })}
           />
           <IconPicker
             value={folder.icon}

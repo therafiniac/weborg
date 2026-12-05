@@ -29,10 +29,11 @@ export default function Links({
   data,
   setData,
   locked = false,
+  surface,
 }: WidgetProps<LinksData>) {
   // Locked pages offer no adding, dragging or tile actions
   const canAdd = data.showAddTile && !locked;
-  const style = resolveStyle(data.style);
+  const style = resolveStyle(data.style, surface);
   // The open folder and the tile it is attached to
   const [open, setOpen] = useState<{
     id: string;
@@ -108,6 +109,7 @@ export default function Links({
           setData={setData}
           className={classes}
           style={vars}
+          panelLayout={style.panelLayout ?? "lined"}
           onAddLink={addLink}
           onAddFolder={(folder) =>
             // A new folder becomes a new tab; switch to it
@@ -143,7 +145,11 @@ export default function Links({
         overlayClassName={classes}
         overlayStyle={vars}
       >
-        <nav className={classes} style={vars} aria-label="Quick links">
+        <nav
+          className={`${classes} links--folder-grid`}
+          style={vars}
+          aria-label="Quick links"
+        >
           {data.items.map((item, index) => {
             const number = data.shortcuts && index < 9 ? index + 1 : undefined;
             return (

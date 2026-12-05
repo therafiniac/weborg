@@ -1,6 +1,9 @@
 import { useState } from "react";
 
-import { appearanceVars } from "@/core/appearance/appearance";
+import {
+  appearanceVars,
+  type WidgetSurface,
+} from "@/core/appearance/appearance";
 import {
   carouselHistoryItem,
   rememberCarouselWidget,
@@ -52,6 +55,7 @@ function DashboardWidgets({
           key={position}
           position={position}
           instances={instances}
+          pageSurface={settings.appearance.widgetSurface}
           locked={settings.ui.locked}
           carousel={settings.carouselPositions.includes(position)}
           activeId={activeWidgets[position]}
@@ -70,6 +74,7 @@ function DashboardWidgets({
 function WidgetSlot({
   position,
   instances,
+  pageSurface,
   locked,
   carousel,
   activeId,
@@ -77,6 +82,7 @@ function WidgetSlot({
 }: {
   position: Position;
   instances: WidgetInstance[];
+  pageSurface?: WidgetSurface;
   locked: boolean;
   carousel: boolean;
   activeId?: string;
@@ -105,6 +111,7 @@ function WidgetSlot({
           key={instance.id}
           instance={instance}
           definition={definition}
+          pageSurface={pageSurface}
           locked={locked}
           hidden={pages && index !== current}
         />

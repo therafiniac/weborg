@@ -1,3 +1,4 @@
+import type { WidgetSurface } from "@/core/appearance/appearance";
 import {
   CheckboxField,
   OptionalColourField,
@@ -5,46 +6,31 @@ import {
   SelectField,
 } from "@/ui/fields";
 
-import { PRESETS, usesDefaultLinkTextColour, type LinkStyle } from "./style";
+import {
+  glassPreset,
+  linkStyleMode,
+  plainPreset,
+  usesDefaultLinkTextColour,
+  type LinkStyle,
+  type LinksPanelLayout,
+} from "./style";
 
 interface Props {
   style: LinkStyle;
+  tabs: boolean;
+  surface?: WidgetSurface;
   onChange: (style: LinkStyle) => void;
 }
 
-export default function StyleEditor({ style, onChange }: Props) {
+export default function StyleEditor({ style, tabs, surface, onChange }: Props) {
   const set = (patch: Partial<LinkStyle>) => onChange({ ...style, ...patch });
-  const defaults = style.mode === "plain" ? PRESETS.plain : PRESETS.glass;
+  const mode = linkStyleMode(style.mode, surface);
+  const plain = mode === "plain";
+  const glass = mode === "tiles";
+  const defaults = plain ? plainPreset : glassPreset;
 
   return (
     <>
-      <div className="preset-buttons">
-        <span>Presets:</span>
-        <button
-          type="button"
-          className="button"
-          onClick={() => onChange(PRESETS.glass)}
-        >
-          Glass
-        </button>
-        <button
-          type="button"
-          className="button"
-          onClick={() => onChange(PRESETS.plain)}
-        >
-          Plain
-        </button>
-      </div>
-
-      <SelectField<LinkStyle["mode"]>
-        label="Style"
-        value={style.mode}
-        options={[
-          { value: "tiles", label: "Tiles" },
-          { value: "plain", label: "Plain text" },
-        ]}
-        onChange={(mode) => set({ mode })}
-      />
       <CheckboxField
         label="Show names"
         checked={style.showNames}
@@ -106,26 +92,26 @@ export default function StyleEditor({ style, onChange }: Props) {
         />
       </details>
 
-      {style.mode === "tiles" && (
+      {!plain && (
         <details className="settings-details">
           <summary>Tiles</summary>
-          <>
-            <RangeField
-              label="Tile width"
-              unit="px"
-              min={40}
-              max={320}
-              value={style.tileWidth}
-              onChange={(tileWidth) => set({ tileWidth })}
-            />
-            <RangeField
-              label="Tile height"
-              unit="px"
-              min={32}
-              max={200}
-              value={style.tileHeight}
-              onChange={(tileHeight) => set({ tileHeight })}
-            />
+          <RangeField
+            label="Tile width"
+            unit="px"
+            min={40}
+            max={320}
+            value={style.tileWidth}
+            onChange={(tileWidth) => set({ tileWidth })}
+          />
+          <RangeField
+            label="Tile height"
+            unit="px"
+            min={32}
+            max={200}
+            value={style.tileHeight}
+            onChange={(tileHeight) => set({ tileHeight })}
+          />
+          {mode !== "outline" && (
             <OptionalColourField
               label="Background"
               value={
@@ -138,59 +124,132 @@ export default function StyleEditor({ style, onChange }: Props) {
                 set({ background: background ?? defaults.background })
               }
             />
+          )}
+          {glass && (
+            <>
+              <RangeField
+                label="Background opacity"
+                unit="%"
+                min={0}
+                max={100}
+                value={style.backgroundOpacity}
+                onChange={(backgroundOpacity) => set({ backgroundOpacity })}
+              />
+              <RangeField
+                label="Glass blur"
+                unit="px"
+                min={0}
+                max={40}
+                value={style.blur}
+                onChange={(blur) => set({ blur })}
+              />
+            </>
+          )}
+          <RangeField
+            label="Corner radius"
+            unit="px"
+            min={0}
+            max={60}
+            value={style.radius}
+            onChange={(radius) => set({ radius })}
+          />
+          <OptionalColourField
+            label="Border colour"
+            value={
+              style.borderColour === defaults.borderColour
+                ? undefined
+                : style.borderColour
+            }
+            fallback={defaults.borderColour}
+            onChange={(borderColour) =>
+              set({ borderColour: borderColour ?? defaults.borderColour })
+            }
+          />
+          <RangeField
+            label="Border opacity"
+            unit="%"
+            min={0}
+            max={100}
+            value={style.borderOpacity}
+            onChange={(borderOpacity) => set({ borderOpacity })}
+          />
+          <RangeField
+            label="Border width"
+            unit="px"
+            min={0}
+            max={6}
+            value={style.borderWidth ?? 1}
+            onChange={(borderWidth) => set({ borderWidth })}
+          />
+          <RangeField
+            label="Shadow"
+            unit="%"
+            min={0}
+            max={100}
+            value={style.shadow}
+            onChange={(shadow) => set({ shadow })}
+          />
+        </details>
+      )}
+
+      {tabs && (
+        <details className="settings-details">
+          <summary>Tabs and panel</summary>
+          <SelectField<LinksPanelLayout>
+            label="Panel layout"
+            value={style.panelLayout ?? "lined"}
+            options={[
+              { value: "lined", label: "Lined grid" },
+              { value: "cards", label: "Cards" },
+            ]}
+            onChange={(panelLayout) => set({ panelLayout })}
+          />
+          <RangeField
+            label="Tab gap"
+            unit="px"
+            min={0}
+            max={24}
+            value={style.tabGap ?? 0}
+            onChange={(tabGap) => set({ tabGap })}
+          />
+          {!plain && (
             <RangeField
-              label="Background opacity"
+              label="Tab tint strength"
               unit="%"
-              min={0}
-              max={100}
-              value={style.backgroundOpacity}
-              onChange={(backgroundOpacity) => set({ backgroundOpacity })}
-            />
-            <RangeField
-              label="Glass blur"
-              unit="px"
               min={0}
               max={40}
-              value={style.blur}
-              onChange={(blur) => set({ blur })}
+              value={style.tabTint ?? 18}
+              onChange={(tabTint) => set({ tabTint })}
             />
+          )}
+          <RangeField
+            label="Panel padding"
+            unit="px"
+            min={0}
+            max={40}
+            value={style.panelPadding ?? 22}
+            onChange={(panelPadding) => set({ panelPadding })}
+          />
+          <RangeField
+            label="Panel tint strength"
+            unit="%"
+            min={0}
+            max={40}
+            value={style.panelTint ?? 14}
+            onChange={(panelTint) => set({ panelTint })}
+          />
+          {glass && (
             <RangeField
-              label="Corner radius"
-              unit="px"
+              label="Tab and panel opacity"
+              unit="%"
               min={0}
-              max={60}
-              value={style.radius}
-              onChange={(radius) => set({ radius })}
-            />
-            <OptionalColourField
-              label="Border colour"
+              max={100}
               value={
-                style.borderColour === defaults.borderColour
-                  ? undefined
-                  : style.borderColour
+                style.panelOpacity ?? Math.round(style.backgroundOpacity * 0.55)
               }
-              fallback={defaults.borderColour}
-              onChange={(borderColour) =>
-                set({ borderColour: borderColour ?? defaults.borderColour })
-              }
+              onChange={(panelOpacity) => set({ panelOpacity })}
             />
-            <RangeField
-              label="Border opacity"
-              unit="%"
-              min={0}
-              max={100}
-              value={style.borderOpacity}
-              onChange={(borderOpacity) => set({ borderOpacity })}
-            />
-            <RangeField
-              label="Shadow"
-              unit="%"
-              min={0}
-              max={100}
-              value={style.shadow}
-              onChange={(shadow) => set({ shadow })}
-            />
-          </>
+          )}
         </details>
       )}
 
@@ -207,27 +266,27 @@ export default function StyleEditor({ style, onChange }: Props) {
           checked={style.hoverLift}
           onChange={(hoverLift) => set({ hoverLift })}
         />
-        {style.mode === "tiles" && (
-          <>
-            <CheckboxField
-              label="Glowing border on hover"
-              checked={style.hoverGlow}
-              onChange={(hoverGlow) => set({ hoverGlow })}
-            />
-            <CheckboxField
-              label="Shine on hover"
-              checked={style.hoverShine}
-              onChange={(hoverShine) => set({ hoverShine })}
-            />
-          </>
+        {!plain && (
+          <CheckboxField
+            label="Glowing border on hover"
+            checked={style.hoverGlow}
+            onChange={(hoverGlow) => set({ hoverGlow })}
+          />
+        )}
+        {glass && (
+          <CheckboxField
+            label="Shine on hover"
+            checked={style.hoverShine}
+            onChange={(hoverShine) => set({ hoverShine })}
+          />
         )}
       </details>
       <button
         type="button"
         className="button"
-        onClick={() => onChange(PRESETS.glass)}
+        onClick={() => onChange({ ...glassPreset, mode: style.mode })}
       >
-        Reset link style
+        Reset link details
       </button>
     </>
   );

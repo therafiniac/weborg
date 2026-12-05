@@ -24,6 +24,7 @@ export interface TodoistData {
 
 export const todoistWidget = defineWidget<TodoistData>({
   type: "todoist",
+  surface: "card",
   name: "Todoist",
   description: "Your Todoist tasks: check them off or add new ones.",
   defaultData: {

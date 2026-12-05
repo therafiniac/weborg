@@ -154,6 +154,43 @@ describe("Quick Links settings", () => {
       expect(screen.getAllByRole("button", { name: "Done" })).toHaveLength(1);
     });
 
+    it("sets custom and preset tab colours and controls panel tint", async () => {
+      const user = userEvent.setup();
+      render(<Harness />);
+      await user.click(
+        screen.getByRole("button", { name: "Edit folder Work" }),
+      );
+      const disclosure = screen.getByText("Folder colours");
+      expect(disclosure.closest("details")).not.toHaveAttribute("open");
+      await user.click(disclosure);
+      fireEvent.input(screen.getByLabelText("Folder colour"), {
+        target: { value: "#1669b2" },
+      });
+      expect(folderOf("w").tabColour).toBe("#1669b2");
+
+      const presets = screen.getByRole("group", { name: "Colour presets" });
+      const sky = within(presets).getByRole("button", { name: "Sky" });
+      await user.click(sky);
+      expect(sky).toHaveAttribute("aria-pressed", "true");
+      expect(folderOf("w").tabColour).toBe("#89dceb");
+
+      await user.click(within(presets).getByRole("button", { name: "Jade" }));
+      expect(folderOf("w").tabColour).toBe("#459e95");
+      const advanced = screen.getByText("Advanced");
+      expect(advanced.closest("details")).not.toHaveAttribute("open");
+      await user.click(advanced);
+      const tint = screen.getByRole("checkbox", { name: "Tint the panel too" });
+      expect(tint).not.toBeChecked();
+      await user.click(tint);
+      expect(folderOf("w").tintTabPanel).toBe(true);
+
+      await user.click(
+        screen.getByRole("button", { name: "Reset folder colour" }),
+      );
+      expect(folderOf("w").tabColour).toBeUndefined();
+      expect(tint).toBeDisabled();
+    });
+
     it("moves a link into a folder from its editor", async () => {
       const user = userEvent.setup();
       render(<Harness />);
@@ -234,7 +271,7 @@ describe("Quick Links settings", () => {
     });
   });
 
-  it("keeps layout and style in their own sub-tabs", async () => {
+  it("keeps layout and details separate without a second surface selector", async () => {
     const user = userEvent.setup();
     render(<Harness />);
     expect(screen.queryByRole("combobox", { name: "Layout" })).toBeNull();
@@ -246,9 +283,21 @@ describe("Quick Links settings", () => {
     );
     expect(latest().layout).toBe("tabs");
 
-    await user.click(screen.getByRole("tab", { name: "Style" }));
-    await user.click(screen.getByRole("button", { name: "Plain" }));
-    expect(latest().style.mode).toBe("plain");
+    await user.click(screen.getByRole("tab", { name: "Details" }));
+    expect(screen.queryByRole("combobox", { name: "Link style" })).toBeNull();
+    await user.click(screen.getByText("Tiles", { selector: "summary" }));
+    fireEvent.change(screen.getByLabelText(/^Border width/), {
+      target: { value: "3" },
+    });
+    await user.click(screen.getByText("Tabs and panel"));
+    const panelLayout = screen.getByRole("combobox", { name: "Panel layout" });
+    expect(panelLayout).toHaveDisplayValue("Lined grid");
+    await user.selectOptions(panelLayout, "cards");
+    expect(latest().style.panelLayout).toBe("cards");
+    fireEvent.change(screen.getByLabelText(/^Panel padding/), {
+      target: { value: "26" },
+    });
+    expect(latest().style).toMatchObject({ borderWidth: 3, panelPadding: 26 });
 
     await user.click(screen.getByText("Text and icons"));
     fireEvent.change(screen.getByLabelText("Hover text colour"), {
@@ -266,7 +315,9 @@ describe("Quick Links settings", () => {
     );
     expect(latest().style.textHoverColour).toBeUndefined();
     expect(latest().style.textColour).toBe("#456789");
-    await user.click(screen.getByRole("button", { name: "Reset link style" }));
+    await user.click(
+      screen.getByRole("button", { name: "Reset link details" }),
+    );
     expect(latest().style).toEqual(glassPreset);
     expect(latest().layout).toBe("tabs");
   });

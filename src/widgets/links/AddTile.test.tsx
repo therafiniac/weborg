@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 
@@ -300,17 +300,33 @@ describe("+ tile: new folders", () => {
     }
   });
 
-  it("opens a new folder as the active tab in the tabs layout", async () => {
+  it("opens a new folder as the active tab with its chosen colour", async () => {
     const user = userEvent.setup();
     render(<Harness start={{ ...base, layout: "tabs" }} />);
     await user.click(screen.getByRole("button", { name: "Add a link" }));
     await user.click(screen.getByRole("radio", { name: "Folder" }));
-    await user.type(screen.getByLabelText("Folder name"), "Fun{Enter}");
+    await user.type(screen.getByLabelText("Folder name"), "Fun");
+    await user.click(screen.getByText("Folder colours"));
+    fireEvent.input(screen.getByLabelText("Folder colour"), {
+      target: { value: "#b53069" },
+    });
+    await user.click(screen.getByText("Advanced"));
+    await user.click(
+      screen.getByRole("checkbox", { name: "Tint the panel too" }),
+    );
+    await user.click(screen.getByRole("button", { name: "Create" }));
     const folder = latest().items.at(-1)!;
     expect(latest().activeTab).toBe(folder.id);
-    expect(screen.getByRole("tab", { name: /Fun/ })).toHaveAttribute(
-      "aria-selected",
-      "true",
+    expect(folder).toMatchObject({ tabColour: "#b53069", tintTabPanel: true });
+    const tab = screen.getByRole("tab", { name: "Fun" });
+    expect(tab).toHaveAttribute("aria-selected", "true");
+    expect(tab.style.getPropertyValue("--links-tab-accent")).toBe("#b53069");
+    expect(screen.getByRole("tabpanel")).toHaveClass(
+      "links-tabs__panel--tinted",
+    );
+    await user.click(screen.getByRole("tab", { name: "Links" }));
+    expect(screen.getByRole("tabpanel")).not.toHaveClass(
+      "links-tabs__panel--tinted",
     );
   });
 });
