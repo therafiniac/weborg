@@ -142,6 +142,58 @@
   );
 }
 
+.widget[data-widget-surface] {
+  --widget-surface-bg: transparent;
+  --widget-surface-border: transparent;
+  --widget-surface-blur: none;
+  --widget-surface-ink: var(--backdrop-text);
+}
+
+.widget[data-widget-surface="glass"] {
+  --widget-surface-bg: var(--glass-bg);
+  --widget-surface-border: var(--glass-border);
+  --widget-surface-blur: blur(12px);
+  --widget-surface-ink: var(--glass-text);
+}
+
+.widget[data-widget-surface="solid"] {
+  --widget-surface-bg: var(--color-surface);
+  --widget-surface-border: var(--color-border);
+  --widget-surface-ink: var(--color-text);
+}
+
+.widget[data-widget-surface="outline"] {
+  --widget-surface-border: color-mix(
+    in srgb,
+    var(--backdrop-text) 40%,
+    transparent
+  );
+}
+
+/* Style a widget's main card when it has one. */
+.widget[data-widget-surface] .widget-surface {
+  background: var(--widget-surface-bg);
+  border-color: var(--widget-surface-border);
+  backdrop-filter: var(--widget-surface-blur);
+  -webkit-backdrop-filter: var(--widget-surface-blur);
+}
+
+.widget[data-widget-surface],
+.widget[data-widget-surface]
+  :is(.widget-surface, [data-widget-surface-container]) {
+  color: var(
+    --widget-active-colour,
+    var(
+      --widget-colour,
+      var(--dashboard-custom-colour, var(--widget-surface-ink))
+    )
+  );
+}
+
+.widget:is([data-widget-surface="glass"], [data-widget-surface="solid"]) {
+  text-shadow: none;
+}
+
 .widget__error {
   margin: 0;
   padding: 0.5rem 0.75rem;

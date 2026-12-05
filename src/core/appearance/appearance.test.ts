@@ -44,6 +44,20 @@ describe("appearance", () => {
     expect(normalizeAppearance({ theme: "neon" }).theme).toBe("system");
   });
 
+  it("keeps supported surface choices when loading saved settings", () => {
+    expect(normalizeAppearance({ widgetSurface: "glass" }).widgetSurface).toBe(
+      "glass",
+    );
+    expect(
+      normalizeAppearance({ widgetSurface: "wood" }).widgetSurface,
+    ).toBeUndefined();
+    expect(normalizeDisplay({ surface: "default" })).toEqual({});
+    expect(normalizeDisplay({ surface: "plain" })).toEqual({
+      surface: "plain",
+    });
+    expect(normalizeDisplay({ surface: "wood" })).toEqual({});
+  });
+
   it("treats the old white default as automatic text colour", () => {
     expect(normalizeAppearance({ textColour: "#FFFFFF" }).textColourAuto).toBe(
       true,

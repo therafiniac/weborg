@@ -13,6 +13,7 @@ import {
 
 export const linksWidget = defineWidget<LinksData>({
   type: "links",
+  surface: "custom",
   name: "Quick Links",
   description: "Your favourite sites as tiles, with folders.",
   defaultData: defaultLinksData(),

@@ -13,6 +13,7 @@ export interface SearchData {
 
 export const searchWidget = defineWidget<SearchData>({
   type: "search",
+  surface: "card",
   name: "Search",
   description: "Search the web with the engine you choose.",
   defaultData: { engine: "duckduckgo", customUrl: "", openInNewTab: false },

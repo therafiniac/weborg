@@ -29,6 +29,7 @@ export function visibleHabiticaViews(hidden: HabiticaKind[]) {
 
 export const habiticaWidget = defineWidget<HabiticaData>({
   type: "habitica",
+  surface: "card",
   name: "Habitica",
   description: "Check off Dailies and To-Dos or score Habits.",
   dataVersion: 4,

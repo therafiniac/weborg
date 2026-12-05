@@ -1,6 +1,6 @@
 import { Activity } from "react";
 
-import { displayVars } from "@/core/appearance/appearance";
+import { displayVars, type WidgetSurface } from "@/core/appearance/appearance";
 import type { WidgetInstance } from "@/core/storage/settings";
 import { useWidgetData } from "@/core/widgets/data";
 import type { WidgetDefinition } from "@/core/widgets/types";
@@ -9,6 +9,7 @@ import ErrorBoundary from "@/ui/ErrorBoundary";
 interface Props {
   instance: WidgetInstance;
   definition: WidgetDefinition;
+  pageSurface?: WidgetSurface;
   locked?: boolean;
   hidden?: boolean;
 }
@@ -17,11 +18,15 @@ interface Props {
 export default function WidgetHost({
   instance,
   definition,
+  pageSurface,
   locked,
   hidden = false,
 }: Props) {
   const [data, setData] = useWidgetData(instance.id, definition);
   const { Component } = definition;
+  const surface = definition.surface
+    ? (instance.display.surface ?? pageSurface)
+    : undefined;
 
   return (
     // Keep the widget's data subscription active while its UI is hidden.
@@ -29,6 +34,9 @@ export default function WidgetHost({
       <div
         className="widget"
         data-widget-type={instance.type}
+        data-widget-surface={
+          definition.surface === "card" ? surface : undefined
+        }
         style={displayVars(instance.display)}
       >
         <ErrorBoundary
@@ -44,6 +52,7 @@ export default function WidgetHost({
               data={data}
               setData={setData}
               locked={locked}
+              surface={surface}
             />
           )}
         </ErrorBoundary>

@@ -41,7 +41,7 @@ export default function Notes({ data, setData }: WidgetProps<NotesData>) {
 
   return (
     <textarea
-      className="notes"
+      className="notes widget-surface"
       aria-label="Notes"
       placeholder="Write something…"
       maxLength={MAX_NOTE_LENGTH}

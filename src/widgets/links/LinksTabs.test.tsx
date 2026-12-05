@@ -68,6 +68,57 @@ describe("Quick Links tabs layout", () => {
     expect(setData).toHaveBeenCalledWith({ ...data, activeTab: "w" });
   });
 
+  it("uses the lined grid by default and preserves the cards layout option", () => {
+    vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockImplementation(
+      function (this: HTMLElement) {
+        return this.querySelector('a[aria-label="Charlie"]') ? 144 : 0;
+      },
+    );
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(128);
+    const start = { ...data, activeTab: "w" };
+    const { rerender } = render(
+      <Links instance={instance} data={start} setData={() => {}} />,
+    );
+    const grid = within(screen.getByRole("tabpanel")).getByRole("navigation");
+    expect(grid).toHaveClass("links-tabs__grid--lined");
+    expect(
+      within(grid).getByRole("link", { name: "Bravo" }).parentElement,
+    ).toHaveClass("links-tabs__cell");
+    expect(grid.style.getPropertyValue("--links-grid-rules")).toContain(
+      "136px 0 / 1px 100% no-repeat",
+    );
+
+    rerender(
+      <Links
+        instance={instance}
+        data={{ ...start, style: { ...start.style, panelLayout: "cards" } }}
+        setData={() => {}}
+      />,
+    );
+    expect(grid).not.toHaveClass("links-tabs__grid--lined");
+    expect(grid.style.getPropertyValue("--links-grid-rules")).toBe("");
+    expect(
+      within(grid).getByRole("link", { name: "Bravo" }).parentElement,
+    ).not.toHaveClass("links-tabs__cell");
+  });
+
+  it("rounds the first row's outer corner when subsequent tabs wrap", () => {
+    vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockImplementation(
+      function (this: HTMLElement) {
+        return this.querySelector('[role="tab"]')?.getAttribute("title") ===
+          "Empty"
+          ? 40
+          : 0;
+      },
+    );
+    render(<Links instance={instance} data={data} setData={() => {}} />);
+
+    const corner = screen
+      .getByRole("tablist")
+      .querySelector("[data-first-row-end]");
+    expect(corner).toContainElement(screen.getByRole("tab", { name: "Work" }));
+  });
+
   it("restores the saved tab and opens its links with number keys", () => {
     const open = vi.spyOn(window, "open").mockReturnValue(null);
     render(

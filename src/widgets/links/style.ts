@@ -3,11 +3,14 @@ import type { CSSProperties } from "react";
 import {
   normalizeColour,
   type WidgetDisplay,
+  type WidgetSurface,
 } from "@/core/appearance/appearance";
 
+export type LinksPanelLayout = "lined" | "cards";
+
 export interface LinkStyle {
-  /** "plain": text links. "tiles": styled cards. */
-  mode: "plain" | "tiles";
+  /** "tiles" is the stored value for Glass in existing installs. */
+  mode: "tiles" | "solid" | "outline" | "plain";
   tileWidth: number;
   tileHeight: number;
   gap: number;
@@ -19,6 +22,7 @@ export interface LinkStyle {
   borderColour: string;
   /** 0-100 */
   borderOpacity: number;
+  borderWidth?: number;
   /** 0-100 */
   shadow: number;
   textColour: string;
@@ -32,6 +36,13 @@ export interface LinkStyle {
   hoverLift: boolean;
   hoverGlow: boolean;
   hoverShine: boolean;
+  tabGap?: number;
+  tabTint?: number;
+  panelPadding?: number;
+  panelLayout?: LinksPanelLayout;
+  panelTint?: number;
+  /** Glass tab and panel opacity. When unset, it follows the tile opacity. */
+  panelOpacity?: number;
 }
 
 export const glassPreset: LinkStyle = {
@@ -67,20 +78,29 @@ export const plainPreset: LinkStyle = {
   hoverShine: false,
 };
 
-export const PRESETS = { plain: plainPreset, glass: glassPreset } as const;
-
 export const usesDefaultLinkTextColour = (style: LinkStyle) =>
   style.textColourAuto ??
   (style.textColour.toLowerCase() === glassPreset.textColour ||
     style.textColour.toLowerCase() === plainPreset.textColour);
 
-/** Fill in fields missing from older saved data. */
-export function resolveStyle(style?: Partial<LinkStyle>): LinkStyle {
-  const { textHoverColour, ...saved } = style ?? {};
+export function linkStyleMode(
+  savedMode: LinkStyle["mode"],
+  surface?: WidgetSurface,
+): LinkStyle["mode"] {
+  return surface === "glass" ? "tiles" : (surface ?? savedMode);
+}
+
+/** Fill in fields missing from older saved data and apply the shared surface. */
+export function resolveStyle(
+  style?: Partial<LinkStyle>,
+  surface?: WidgetSurface,
+): LinkStyle {
+  const { mode, textHoverColour, ...saved } = style ?? {};
   const hover = normalizeColour(textHoverColour);
   return {
     ...glassPreset,
     ...saved,
+    mode: linkStyleMode(mode ?? glassPreset.mode, surface),
     ...(hover ? { textHoverColour: hover } : {}),
   };
 }
@@ -121,21 +141,44 @@ export function styleVars(
   display: WidgetDisplay = {},
 ): CSSProperties {
   const bg = style.backgroundOpacity / 100;
+  const glass = style.mode === "tiles";
+  const solid = style.mode === "solid";
   const shadow = style.shadow / 50;
   const fill = (alpha: number) =>
     tint(style.background, alpha, glassPreset.background, "--tile-rgb");
+  const tileBackground = glass
+    ? `linear-gradient(145deg, ${fill(bg)}, ${fill(bg * 0.75)})`
+    : solid
+      ? fill(1)
+      : "transparent";
+  const panelBackground = glass
+    ? fill((style.panelOpacity ?? style.backgroundOpacity * 0.55) / 100)
+    : tileBackground;
   const defaultText =
-    style.mode === "plain" ? "var(--backdrop-text)" : "var(--tile-text)";
+    glass || solid ? "var(--tile-text)" : "var(--backdrop-text)";
   return {
     "--links-columns": String(Math.max(1, Math.round(columns))),
     "--links-tile-width": `${style.tileWidth}px`,
     "--links-tile-height": `${style.tileHeight}px`,
     "--links-gap": `${style.gap}px`,
-    // Tabs layout: tabs and panel share a lighter glass so tiles stand out
-    "--links-panel-bg": fill(bg * 0.55),
-    "--links-bg": `linear-gradient(145deg, ${fill(bg)}, ${fill(bg * 0.75)})`,
-    "--links-blur": `${style.blur}px`,
+    "--links-panel-bg": panelBackground,
+    "--links-bg": tileBackground,
+    "--links-solid-tab-opacity": solid ? 1 : undefined,
+    "--links-blur": glass ? `blur(${style.blur}px)` : "none",
+    "--links-tile-highlight": glass ? "var(--glass-highlight)" : "transparent",
+    "--links-popover-bg": solid ? fill(1) : "var(--popover-bg-solid)",
+    "--links-popover-surface":
+      glass || style.mode === "plain"
+        ? "var(--popover-bg)"
+        : "var(--links-popover-bg)",
+    "--links-popover-blur":
+      glass || style.mode === "plain" ? "blur(20px)" : "none",
     "--links-radius": `${style.radius}px`,
+    "--links-border-width": `${style.mode === "plain" ? 1 : (style.borderWidth ?? 1)}px`,
+    "--links-tab-gap": `${style.tabGap ?? 0}px`,
+    "--links-tab-tint": `${style.tabTint ?? 18}%`,
+    "--links-panel-padding": `${style.panelPadding ?? 22}px`,
+    "--links-panel-tint-strength": `${style.panelTint ?? 14}%`,
     "--links-border": tint(
       style.borderColour,
       style.borderOpacity / 100,
@@ -149,12 +192,8 @@ export function styleVars(
       shadowLayer("0 2px 6px", 0.05 * shadow),
       shadowLayer("0 8px 20px -6px", 0.08 * shadow),
     ].join(", "),
-    // Tabs panel: only below. Negative spread keeps the blur from rising
-    // above the top edge, where it would draw a seam under the tabs.
-    "--links-panel-shadow": [
-      shadowLayer("0 16px 28px -12px", 0.1 * shadow),
-      shadowLayer("0 32px 48px -20px", 0.08 * shadow),
-    ].join(", "),
+    // Negative spread keeps the panel shadow below the seam with the tabs.
+    "--links-panel-shadow": shadowLayer("0 12px 24px -16px", 0.06 * shadow),
     "--links-text": usesDefaultLinkTextColour(style)
       ? (display.colour ?? `var(--dashboard-custom-colour, ${defaultText})`)
       : style.textColour,
@@ -166,17 +205,18 @@ export function styleVars(
     "--links-font-weight": String(style.fontWeight),
     "--links-icon-size": `${style.iconSize}px`,
     "--links-accent": style.accent,
-    "--links-hover-bg": `linear-gradient(145deg, ${hexToRgba(style.accent, 0.22)}, ${hexToRgba(style.accent, 0.1)})`,
+    "--links-hover-bg": `linear-gradient(145deg, ${hexToRgba(style.accent, 0.22)}, ${hexToRgba(style.accent, 0.1)})${solid ? `, ${tileBackground}` : ""}`,
     "--links-hover-shadow": `0 2px 6px ${hexToRgba(style.accent, 0.12)}, 0 10px 24px -6px ${hexToRgba(style.accent, 0.28)}`,
   } as CSSProperties;
 }
 
 export function styleClasses(style: LinkStyle): string {
+  const boxed = style.mode !== "plain";
   return [
     "links",
-    `links--${style.mode}`,
+    boxed ? "links--tiles" : "links--plain",
     style.hoverLift && "links--lift",
-    style.mode === "tiles" && style.hoverGlow && "links--glow",
+    boxed && style.hoverGlow && "links--glow",
     style.mode === "tiles" && style.hoverShine && "links--shine",
     !style.showNames && "links--icons-only",
   ]

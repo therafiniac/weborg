@@ -22,6 +22,10 @@ export interface Folder {
   name: string;
   /** Curated icon name or uploaded PNG data. Defaults to "folder". */
   icon: IconChoice;
+  /** Custom accent for this folder in the tabs layout. */
+  tabColour?: string;
+  /** Also tint the panel when this folder's tab is active. */
+  tintTabPanel?: boolean;
   /** One level only: folders never contain folders. */
   links: Link[];
 }

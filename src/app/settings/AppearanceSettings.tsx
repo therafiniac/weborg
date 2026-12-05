@@ -8,6 +8,8 @@ import FontField from "@/ui/FontField";
 import { OptionalColourField, RangeField, SelectField } from "@/ui/fields";
 import SegmentedControl from "@/ui/SegmentedControl";
 
+import WidgetSurfaceField from "./WidgetSurfaceField";
+
 export const WEIGHT_OPTIONS = [
   { value: "0", label: "Default" },
   { value: "300", label: "Light" },
@@ -50,6 +52,11 @@ export default function AppearanceSettings({ appearance, onChange }: Props) {
         System follows your computer's light or dark setting. The sun/moon
         button in the bottom-right corner switches quickly.
       </p>
+      <h4 className="settings-subheading">Widgets</h4>
+      <WidgetSurfaceField
+        value={appearance.widgetSurface}
+        onChange={(widgetSurface) => set({ widgetSurface })}
+      />
       <h4 className="settings-subheading">Text</h4>
       <FontField
         value={appearance.fontFamily}

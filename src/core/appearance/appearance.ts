@@ -17,6 +17,9 @@ export type ResolvedTheme = Exclude<ThemeChoice, "system">;
 
 export type TextShadow = keyof typeof TEXT_SHADOWS;
 
+const WIDGET_SURFACES = ["glass", "solid", "outline", "plain"] as const;
+export type WidgetSurface = (typeof WIDGET_SURFACES)[number];
+
 /** Global look for every widget (layer 2 in docs/ARCHITECTURE.md §6). */
 export interface Appearance {
   /** "system" follows the computer's light or dark setting. */
@@ -38,6 +41,8 @@ export interface Appearance {
   edgePadding: number;
   /** px between widgets in the same position. */
   widgetSpacing: number;
+  /** Unset keeps each widget's original surface. */
+  widgetSurface?: WidgetSurface;
 }
 
 export const defaultAppearance: Appearance = {
@@ -60,6 +65,7 @@ export interface WidgetDisplay {
   scale?: number;
   colour?: string;
   hoverColour?: string;
+  surface?: WidgetSurface;
 }
 
 export function normalizeAppearance(value: unknown): Appearance {
@@ -67,6 +73,7 @@ export function normalizeAppearance(value: unknown): Appearance {
   const d = defaultAppearance;
   const textColour = normalizeColour(value.textColour) ?? d.textColour;
   const textHoverColour = normalizeColour(value.textHoverColour);
+  const widgetSurface = normalizeWidgetSurface(value.widgetSurface);
   return {
     theme: (THEMES as readonly unknown[]).includes(value.theme)
       ? (value.theme as ThemeChoice)
@@ -86,6 +93,7 @@ export function normalizeAppearance(value: unknown): Appearance {
     textScale: num(value.textScale, 50, 200, d.textScale),
     edgePadding: num(value.edgePadding, 0, 200, d.edgePadding),
     widgetSpacing: num(value.widgetSpacing, 0, 120, d.widgetSpacing),
+    ...(widgetSurface ? { widgetSurface } : {}),
   };
 }
 
@@ -102,7 +110,13 @@ export function normalizeDisplay(value: unknown): WidgetDisplay {
   if (c) display.colour = c;
   const hover = normalizeColour(value.hoverColour);
   if (hover) display.hoverColour = hover;
+  const surface = normalizeWidgetSurface(value.surface);
+  if (surface) display.surface = surface;
   return display;
+}
+
+function normalizeWidgetSurface(value: unknown): WidgetSurface | undefined {
+  return WIDGET_SURFACES.find((surface) => surface === value);
 }
 
 /** Variables on the dashboard root. */

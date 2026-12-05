@@ -77,7 +77,7 @@ export default function Calendar(props: WidgetProps<CalendarData>) {
 
   return (
     <section
-      className="calendar-widget"
+      className="calendar-widget widget-surface"
       aria-label="Google Calendar"
       style={size}
     >

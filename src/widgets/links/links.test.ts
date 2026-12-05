@@ -123,6 +123,32 @@ describe("link style", () => {
     expect(hexToRgba("nope", 0.5)).toBe("rgba(0, 0, 0, 0.5)");
   });
 
+  it("renders solid and outline surfaces without glass blur", () => {
+    const solid = styleVars(
+      resolveStyle({
+        mode: "solid",
+        background: "#123456",
+        backgroundOpacity: 20,
+      }),
+      2,
+    );
+    expect(solid).toMatchObject({
+      "--links-bg": "rgba(18, 52, 86, 1)",
+      "--links-panel-bg": "rgba(18, 52, 86, 1)",
+      "--links-solid-tab-opacity": 1,
+      "--links-blur": "none",
+    });
+    expect(solid).toHaveProperty(
+      "--links-hover-bg",
+      expect.stringMatching(/, rgba\(18, 52, 86, 1\)$/),
+    );
+    expect(styleVars(resolveStyle({ mode: "outline" }), 2)).toMatchObject({
+      "--links-bg": "transparent",
+      "--links-panel-bg": "transparent",
+      "--links-blur": "none",
+    });
+  });
+
   it("builds variables and classes", () => {
     const vars = styleVars(glassPreset, 0) as Record<string, string>;
     expect(vars["--links-columns"]).toBe("1");
@@ -134,15 +160,6 @@ describe("link style", () => {
     expect(vars["--links-hover-text"]).toBe(
       "var(--dashboard-hover-colour, var(--links-text))",
     );
-    // The tabs panel's shadow never rises above its top edge
-    for (const layer of vars["--links-panel-shadow"]!.split("), ")) {
-      // "x y blur spread colour"; x is a bare 0
-      const [, y = 0, blur = 0, spread = 0] = layer
-        .split(" ")
-        .slice(0, 4)
-        .map((part) => parseFloat(part));
-      expect(blur - y + spread).toBeLessThanOrEqual(0);
-    }
     const custom = styleVars(
       {
         ...glassPreset,

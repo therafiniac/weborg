@@ -54,7 +54,7 @@ export default function Habitica({
     return null;
 
   return (
-    <section className="habitica" aria-label="Habitica tasks">
+    <section className="habitica widget-surface" aria-label="Habitica tasks">
       {account && habiticaAvailable ? (
         <HabiticaTasks
           key={account.userId}
