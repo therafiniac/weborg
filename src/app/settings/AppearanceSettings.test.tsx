@@ -8,7 +8,7 @@ import {
 import userEvent from "@testing-library/user-event";
 import { fakeBrowser } from "wxt/testing/fake-browser";
 
-import { settingsItem } from "@/core/storage/settings";
+import { defaultSettings, settingsItem } from "@/core/storage/settings";
 import App from "@/entrypoints/newtab/App";
 
 async function openSettings(section: string) {
@@ -77,6 +77,77 @@ describe("Appearance", () => {
     await waitFor(() =>
       expect(widget.style.getPropertyValue("--widget-colour")).toBe(""),
     );
+  });
+
+  it("applies surfaces only to eligible widgets and resets individual overrides", async () => {
+    await settingsItem.setValue({
+      ...defaultSettings,
+      widgets: [
+        ...defaultSettings.widgets,
+        {
+          id: "reminder",
+          type: "text",
+          position: "top-right",
+          order: 0,
+          display: { surface: "outline" },
+        },
+      ],
+    });
+    const user = await openSettings("Appearance");
+    const dialog = within(screen.getByRole("dialog"));
+    const greeting = document.querySelector('[data-widget-type="greeting"]');
+    const clock = document.querySelector('[data-widget-type="clock"]');
+    const text = document.querySelector('[data-widget-type="text"]');
+    const search = document.querySelector('[data-widget-type="search"]');
+    const links = screen.getByRole("navigation", { name: "Quick links" });
+
+    await user.selectOptions(
+      dialog.getByLabelText("Default widget surface"),
+      "solid",
+    );
+    expect(greeting).not.toHaveAttribute("data-widget-surface");
+    expect(clock).not.toHaveAttribute("data-widget-surface");
+    expect(text).not.toHaveAttribute("data-widget-surface");
+    expect(search).toHaveAttribute("data-widget-surface", "solid");
+    expect(links.closest(".widget")).not.toHaveAttribute("data-widget-surface");
+    expect(links.style.getPropertyValue("--links-blur")).toBe("none");
+    expect(links.style.getPropertyValue("--links-bg")).toBe(
+      "rgb(var(--tile-rgb) / 1)",
+    );
+    expect(search?.querySelector(".widget-surface")).toBe(
+      screen.getByRole("searchbox"),
+    );
+
+    await user.click(dialog.getByRole("tab", { name: "Widgets" }));
+    await user.click(dialog.getByRole("button", { name: "Greeting" }));
+    const greetingSettings = within(
+      dialog.getByRole("button", { name: "Greeting" }).closest("li")!,
+    );
+    await user.click(greetingSettings.getByText(/^Style/));
+    expect(
+      greetingSettings.queryByLabelText("Widget surface"),
+    ).not.toBeInTheDocument();
+    await user.click(dialog.getByRole("button", { name: "Search" }));
+    const searchSettings = within(
+      dialog.getByRole("button", { name: "Search" }).closest("li")!,
+    );
+    await user.click(searchSettings.getByText(/^Style/));
+    const surface = searchSettings.getByLabelText("Widget surface");
+    await user.selectOptions(surface, "outline");
+    expect(search).toHaveAttribute("data-widget-surface", "outline");
+    await user.click(
+      searchSettings.getByRole("button", { name: "Reset surface" }),
+    );
+    expect(surface).toHaveDisplayValue("Use dashboard default");
+    expect(search).toHaveAttribute("data-widget-surface", "solid");
+
+    await user.click(dialog.getByRole("tab", { name: "Appearance" }));
+    await user.click(dialog.getByRole("button", { name: "Reset surface" }));
+    expect(greeting).not.toHaveAttribute("data-widget-surface");
+    expect(search).not.toHaveAttribute("data-widget-surface");
+    expect(
+      (await settingsItem.getValue()).appearance.widgetSurface,
+    ).toBeUndefined();
   });
 
   it("sets a page-wide hover colour and clears it when appearance is reset", async () => {

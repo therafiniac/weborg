@@ -35,6 +35,7 @@ function CalendarSettingsComponent(props: WidgetProps<CalendarData>) {
 
 export const calendarWidget = defineWidget<CalendarData>({
   type: "google-calendar",
+  surface: "card",
   name: "Google Calendar",
   description: "See your events in Month, Week, Day, or Agenda view.",
   dataVersion: 1,

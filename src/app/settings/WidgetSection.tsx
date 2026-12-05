@@ -1,6 +1,7 @@
 import { Plus } from "lucide-react";
 import { useState } from "react";
 
+import type { WidgetSurface } from "@/core/appearance/appearance";
 import { POSITION_LABELS } from "@/core/layout/positions";
 import type { Settings, WidgetInstance } from "@/core/storage/settings";
 import {
@@ -81,6 +82,11 @@ export default function WidgetSection({
         key={instance.id}
         definition={definition}
         instance={instance}
+        surface={
+          definition.surface
+            ? (instance.display.surface ?? settings.appearance.widgetSurface)
+            : undefined
+        }
       />
     </>
   );
@@ -89,14 +95,21 @@ export default function WidgetSection({
 function InstanceSettings({
   definition,
   instance,
+  surface,
 }: {
   definition: WidgetDefinition;
   instance: WidgetInstance;
+  surface?: WidgetSurface;
 }) {
   const [data, setData] = useWidgetData(instance.id, definition);
   const SettingsComponent = definition.Settings;
   if (!SettingsComponent || data === undefined) return null;
   return (
-    <SettingsComponent instance={instance} data={data} setData={setData} />
+    <SettingsComponent
+      instance={instance}
+      data={data}
+      setData={setData}
+      surface={surface}
+    />
   );
 }

@@ -68,6 +68,23 @@ describe("Quick Links tabs layout", () => {
     expect(setData).toHaveBeenCalledWith({ ...data, activeTab: "w" });
   });
 
+  it("rounds the first row's outer corner when subsequent tabs wrap", () => {
+    vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockImplementation(
+      function (this: HTMLElement) {
+        return this.querySelector('[role="tab"]')?.getAttribute("title") ===
+          "Empty"
+          ? 40
+          : 0;
+      },
+    );
+    render(<Links instance={instance} data={data} setData={() => {}} />);
+
+    const corner = screen
+      .getByRole("tablist")
+      .querySelector("[data-first-row-end]");
+    expect(corner).toContainElement(screen.getByRole("tab", { name: "Work" }));
+  });
+
   it("restores the saved tab and opens its links with number keys", () => {
     const open = vi.spyOn(window, "open").mockReturnValue(null);
     render(

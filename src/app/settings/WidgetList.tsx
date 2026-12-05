@@ -215,6 +215,7 @@ function WidgetItem({
           )}
           <WidgetStyleSettings
             display={instance.display}
+            supportsSurface={definition.surface !== undefined}
             pageColour={settings.appearance.textColour}
             pageHoverColour={settings.appearance.textHoverColour}
             onChange={onDisplay}

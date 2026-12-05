@@ -36,7 +36,7 @@ export default function Todoist(props: WidgetProps<TodoistData>) {
 
   return (
     <section
-      className="todoist"
+      className="todoist widget-surface"
       aria-label="Todoist tasks"
       style={{ width: `min(${props.data.width}px, 90vw)` }}
     >

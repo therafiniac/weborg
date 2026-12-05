@@ -54,7 +54,7 @@ export default function Weather({ data }: WidgetProps<WeatherData>) {
 
   const current = forecast && conditionDisplay(forecast.code, forecast.day);
   return (
-    <section className="weather-widget" aria-label="Weather">
+    <section className="weather-widget widget-surface" aria-label="Weather">
       <h2>{city ? city.name : "Weather"}</h2>
       {city && cityLabel(city) !== city.name && (
         <p className="weather-widget__location">

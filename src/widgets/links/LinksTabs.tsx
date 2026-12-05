@@ -1,4 +1,11 @@
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 
 import { NamedIcon } from "./icons";
 import LinkTile from "./LinkTile";
@@ -39,6 +46,7 @@ export default function LinksTabs({
   changes,
 }: Props) {
   const baseId = useId();
+  const tabListRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
@@ -47,8 +55,39 @@ export default function LinksTabs({
   const addTileRef = useRef<HTMLButtonElement>(null);
   const tabs = buildTabs(data.items);
   const active = activeTabOf(tabs, data.activeTab);
+  const editable = changes !== undefined;
 
   useEffect(() => () => clearTimeout(hoverTimer.current), []);
+
+  useLayoutEffect(() => {
+    const list = tabListRef.current;
+    if (!list) return;
+    const cells = Array.from(list.children) as HTMLElement[];
+    let rowEnd: HTMLElement | undefined;
+
+    // Mark the outer corner after wrapping without clipping the edit controls.
+    const markFirstRowEnd = () => {
+      const firstTop = cells[0]?.offsetTop;
+      const nextRow = cells.findIndex((cell) => cell.offsetTop !== firstTop);
+      const end = cells[(nextRow === -1 ? cells.length : nextRow) - 1];
+      if (end === rowEnd) return;
+      rowEnd?.removeAttribute("data-first-row-end");
+      end?.setAttribute("data-first-row-end", "");
+      rowEnd = end;
+    };
+    markFirstRowEnd();
+
+    const observer =
+      typeof ResizeObserver === "undefined"
+        ? undefined
+        : new ResizeObserver(markFirstRowEnd);
+    observer?.observe(list);
+    if (observer) cells.forEach((cell) => observer.observe(cell));
+    return () => {
+      observer?.disconnect();
+      rowEnd?.removeAttribute("data-first-row-end");
+    };
+  }, [data.items, editable, style]);
 
   useNumberShortcuts(data.shortcuts, (index) => {
     if (active) onOpenLink(index, active.links);
@@ -99,6 +138,7 @@ export default function LinksTabs({
   const panelId = `${baseId}-panel`;
   const tabId = (id: string) => `${baseId}-tab-${id}`;
   const plain = className.includes("links--plain");
+  const panelColour = active.tintPanel ? active.colour : undefined;
 
   return (
     <div
@@ -106,12 +146,13 @@ export default function LinksTabs({
       style={style}
     >
       <div
+        ref={tabListRef}
         className="links-tabs__list"
         role="tablist"
         aria-label="Link folders"
       >
         {tabs.map((tab, index) => {
-          const folder = changes
+          const folder = editable
             ? data.items.find(
                 (item) => item.kind === "folder" && item.id === tab.id,
               )
@@ -127,9 +168,17 @@ export default function LinksTabs({
                     id={tabId(tab.id)}
                     type="button"
                     role="tab"
-                    className={`links-tabs__tab${dropOver ? " links-tabs__tab--drop" : ""}`}
+                    className={`links-tabs__tab${tab.colour ? " links-tabs__tab--coloured" : ""}${dropOver ? " links-tabs__tab--drop" : ""}`}
+                    style={
+                      tab.colour
+                        ? ({
+                            "--links-tab-accent": tab.colour,
+                          } as CSSProperties)
+                        : undefined
+                    }
                     aria-selected={tab.id === active.id}
                     aria-controls={panelId}
+                    title={tab.name}
                     tabIndex={tab.id === active.id ? 0 : -1}
                     onClick={() => select(tab.id)}
                     onPointerEnter={() => {
@@ -173,7 +222,12 @@ export default function LinksTabs({
 
       <div
         id={panelId}
-        className="links-tabs__panel"
+        className={`links-tabs__panel${panelColour ? " links-tabs__panel--tinted" : ""}`}
+        style={
+          panelColour
+            ? ({ "--links-panel-colour": panelColour } as CSSProperties)
+            : undefined
+        }
         role="tabpanel"
         aria-labelledby={tabId(active.id)}
         tabIndex={0}
