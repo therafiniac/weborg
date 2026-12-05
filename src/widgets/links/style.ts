@@ -6,6 +6,8 @@ import {
   type WidgetSurface,
 } from "@/core/appearance/appearance";
 
+export type LinksPanelLayout = "lined" | "cards";
+
 export interface LinkStyle {
   /** "tiles" is the stored value for Glass in existing installs. */
   mode: "tiles" | "solid" | "outline" | "plain";
@@ -37,6 +39,7 @@ export interface LinkStyle {
   tabGap?: number;
   tabTint?: number;
   panelPadding?: number;
+  panelLayout?: LinksPanelLayout;
   panelTint?: number;
   /** Glass tab and panel opacity. When unset, it follows the tile opacity. */
   panelOpacity?: number;
@@ -174,7 +177,7 @@ export function styleVars(
     "--links-border-width": `${style.mode === "plain" ? 1 : (style.borderWidth ?? 1)}px`,
     "--links-tab-gap": `${style.tabGap ?? 0}px`,
     "--links-tab-tint": `${style.tabTint ?? 18}%`,
-    "--links-panel-padding": `${style.panelPadding ?? (style.mode === "plain" ? 22 : 28)}px`,
+    "--links-panel-padding": `${style.panelPadding ?? 22}px`,
     "--links-panel-tint-strength": `${style.panelTint ?? 14}%`,
     "--links-border": tint(
       style.borderColour,
@@ -190,10 +193,7 @@ export function styleVars(
       shadowLayer("0 8px 20px -6px", 0.08 * shadow),
     ].join(", "),
     // Negative spread keeps the panel shadow below the seam with the tabs.
-    "--links-panel-shadow": [
-      shadowLayer("0 16px 28px -12px", 0.1 * shadow),
-      shadowLayer("0 32px 48px -20px", 0.08 * shadow),
-    ].join(", "),
+    "--links-panel-shadow": shadowLayer("0 12px 24px -16px", 0.06 * shadow),
     "--links-text": usesDefaultLinkTextColour(style)
       ? (display.colour ?? `var(--dashboard-custom-colour, ${defaultText})`)
       : style.textColour,

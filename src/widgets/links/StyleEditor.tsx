@@ -1,5 +1,10 @@
 import type { WidgetSurface } from "@/core/appearance/appearance";
-import { CheckboxField, OptionalColourField, RangeField } from "@/ui/fields";
+import {
+  CheckboxField,
+  OptionalColourField,
+  RangeField,
+  SelectField,
+} from "@/ui/fields";
 
 import {
   glassPreset,
@@ -7,6 +12,7 @@ import {
   plainPreset,
   usesDefaultLinkTextColour,
   type LinkStyle,
+  type LinksPanelLayout,
 } from "./style";
 
 interface Props {
@@ -189,6 +195,15 @@ export default function StyleEditor({ style, tabs, surface, onChange }: Props) {
       {tabs && (
         <details className="settings-details">
           <summary>Tabs and panel</summary>
+          <SelectField<LinksPanelLayout>
+            label="Panel layout"
+            value={style.panelLayout ?? "lined"}
+            options={[
+              { value: "lined", label: "Lined grid" },
+              { value: "cards", label: "Cards" },
+            ]}
+            onChange={(panelLayout) => set({ panelLayout })}
+          />
           <RangeField
             label="Tab gap"
             unit="px"
@@ -212,7 +227,7 @@ export default function StyleEditor({ style, tabs, surface, onChange }: Props) {
             unit="px"
             min={0}
             max={40}
-            value={style.panelPadding ?? (plain ? 22 : 28)}
+            value={style.panelPadding ?? 22}
             onChange={(panelPadding) => set({ panelPadding })}
           />
           <RangeField

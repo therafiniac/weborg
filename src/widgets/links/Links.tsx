@@ -109,6 +109,7 @@ export default function Links({
           setData={setData}
           className={classes}
           style={vars}
+          panelLayout={style.panelLayout ?? "lined"}
           onAddLink={addLink}
           onAddFolder={(folder) =>
             // A new folder becomes a new tab; switch to it

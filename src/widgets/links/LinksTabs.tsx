@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type ReactNode,
 } from "react";
 
 import { NamedIcon } from "./icons";
@@ -12,6 +13,7 @@ import LinkTile from "./LinkTile";
 import AddLinkPopover from "./AddLinkPopover";
 import AddLinkTile from "./AddLinkTile";
 import type { Folder, Link, LinksData } from "./model";
+import type { LinksPanelLayout } from "./style";
 import { activeTabOf, buildTabs, LOOSE_TAB_ID, tabIndexForKey } from "./tabs";
 import TileActions, { type TileChanges } from "./TileActions";
 import { DraggableTile, DroppableTab } from "./TileDnd";
@@ -25,6 +27,7 @@ interface Props {
   /** Tile classes for the grid inside the panel. */
   className: string;
   style: CSSProperties;
+  panelLayout: LinksPanelLayout;
   onOpenLink: (index: number, links: LinksData["items"]) => void;
   onAddLink: (link: Link, folderId: string | null) => void;
   onAddFolder: (folder: Folder) => void;
@@ -39,6 +42,7 @@ export default function LinksTabs({
   setData,
   className,
   style,
+  panelLayout,
   onOpenLink,
   onAddLink,
   onAddFolder,
@@ -47,6 +51,7 @@ export default function LinksTabs({
 }: Props) {
   const baseId = useId();
   const tabListRef = useRef<HTMLDivElement>(null);
+  const panelGridRef = useRef<HTMLElement>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
@@ -55,18 +60,31 @@ export default function LinksTabs({
   const addTileRef = useRef<HTMLButtonElement>(null);
   const tabs = buildTabs(data.items);
   const active = activeTabOf(tabs, data.activeTab);
+  const activeLinks = active?.links;
   const editable = changes !== undefined;
+  const lined = panelLayout === "lined";
 
   useEffect(() => () => clearTimeout(hoverTimer.current), []);
 
   useLayoutEffect(() => {
+    const grid = panelGridRef.current;
+    if (!grid || !lined) return;
+    const stop = observeCells(grid, (cells) => {
+      grid.style.setProperty("--links-grid-rules", gridRules(cells));
+    });
+    return () => {
+      stop();
+      grid.style.removeProperty("--links-grid-rules");
+    };
+  }, [activeLinks, canAdd, lined, style]);
+
+  useLayoutEffect(() => {
     const list = tabListRef.current;
     if (!list) return;
-    const cells = Array.from(list.children) as HTMLElement[];
     let rowEnd: HTMLElement | undefined;
 
     // Mark the outer corner after wrapping without clipping the edit controls.
-    const markFirstRowEnd = () => {
+    const stop = observeCells(list, (cells) => {
       const firstTop = cells[0]?.offsetTop;
       const nextRow = cells.findIndex((cell) => cell.offsetTop !== firstTop);
       const end = cells[(nextRow === -1 ? cells.length : nextRow) - 1];
@@ -74,17 +92,9 @@ export default function LinksTabs({
       rowEnd?.removeAttribute("data-first-row-end");
       end?.setAttribute("data-first-row-end", "");
       rowEnd = end;
-    };
-    markFirstRowEnd();
-
-    const observer =
-      typeof ResizeObserver === "undefined"
-        ? undefined
-        : new ResizeObserver(markFirstRowEnd);
-    observer?.observe(list);
-    if (observer) cells.forEach((cell) => observer.observe(cell));
+    });
     return () => {
-      observer?.disconnect();
+      stop();
       rowEnd?.removeAttribute("data-first-row-end");
     };
   }, [data.items, editable, style]);
@@ -106,6 +116,8 @@ export default function LinksTabs({
         onClick={() => setAddAnchor(addAnchor ? null : addTileRef.current)}
       />
     );
+  const insideCell = (tile: ReactNode) =>
+    lined ? <div className="links-tabs__cell">{tile}</div> : tile;
   const addPopover = (folderId: string | null, title: string) =>
     addAnchor && (
       <AddLinkPopover
@@ -238,27 +250,65 @@ export default function LinksTabs({
           </p>
         ) : (
           <nav
+            ref={panelGridRef}
             key={active.id}
-            className={`${className} links-tabs__grid`}
+            className={`${className} links-tabs__grid${lined ? " links-tabs__grid--lined" : ""}`}
             aria-label={active.name}
             style={{ "--links-columns": String(columns) } as CSSProperties}
           >
             {active.links.map((link, index) => (
               <DraggableTile key={link.id} id={link.id} isFolder={false}>
-                <LinkTile
-                  link={link}
-                  number={data.shortcuts && index < 9 ? index + 1 : undefined}
-                  openInNewTab={data.openInNewTab}
-                  favicons={data.favicons}
-                />
+                {insideCell(
+                  <LinkTile
+                    link={link}
+                    number={data.shortcuts && index < 9 ? index + 1 : undefined}
+                    openInNewTab={data.openInNewTab}
+                    favicons={data.favicons}
+                  />,
+                )}
                 {changes && <TileActions item={link} changes={changes} />}
               </DraggableTile>
             ))}
-            {addTile(addLabel)}
+            {canAdd && insideCell(addTile(addLabel))}
           </nav>
         )}
         {addPopover(targetFolder, addLabel)}
       </div>
     </div>
   );
+}
+
+function observeCells(
+  grid: HTMLElement,
+  update: (cells: HTMLElement[]) => void,
+): () => void {
+  const cells = Array.from(grid.children) as HTMLElement[];
+  const measure = () => update(cells);
+  measure();
+  if (typeof ResizeObserver === "undefined") return () => {};
+  const observer = new ResizeObserver(measure);
+  observer.observe(grid);
+  cells.forEach((cell) => observer.observe(cell));
+  return () => observer.disconnect();
+}
+
+function gridRules(cells: HTMLElement[]): string {
+  const rows = cells.filter(
+    (cell, index) => cell.offsetTop !== cells[index - 1]?.offsetTop,
+  );
+  const columns = cells
+    .filter((cell) => cell.offsetTop === rows[0]?.offsetTop)
+    .sort((left, right) => left.offsetLeft - right.offsetLeft);
+  const colour = "linear-gradient(var(--links-border), var(--links-border))";
+  const horizontal = rows.slice(1).map((row, index) => {
+    const above = rows[index]!;
+    const y = (above.offsetTop + above.offsetHeight + row.offsetTop) / 2;
+    return `${colour} 0 ${y}px / 100% 1px no-repeat`;
+  });
+  const vertical = columns.slice(1).map((column, index) => {
+    const before = columns[index]!;
+    const x = (before.offsetLeft + before.offsetWidth + column.offsetLeft) / 2;
+    return `${colour} ${x}px 0 / 1px 100% no-repeat`;
+  });
+  return [...horizontal, ...vertical].join(", ") || "none";
 }

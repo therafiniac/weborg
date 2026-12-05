@@ -68,6 +68,40 @@ describe("Quick Links tabs layout", () => {
     expect(setData).toHaveBeenCalledWith({ ...data, activeTab: "w" });
   });
 
+  it("uses the lined grid by default and preserves the cards layout option", () => {
+    vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockImplementation(
+      function (this: HTMLElement) {
+        return this.querySelector('a[aria-label="Charlie"]') ? 144 : 0;
+      },
+    );
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(128);
+    const start = { ...data, activeTab: "w" };
+    const { rerender } = render(
+      <Links instance={instance} data={start} setData={() => {}} />,
+    );
+    const grid = within(screen.getByRole("tabpanel")).getByRole("navigation");
+    expect(grid).toHaveClass("links-tabs__grid--lined");
+    expect(
+      within(grid).getByRole("link", { name: "Bravo" }).parentElement,
+    ).toHaveClass("links-tabs__cell");
+    expect(grid.style.getPropertyValue("--links-grid-rules")).toContain(
+      "136px 0 / 1px 100% no-repeat",
+    );
+
+    rerender(
+      <Links
+        instance={instance}
+        data={{ ...start, style: { ...start.style, panelLayout: "cards" } }}
+        setData={() => {}}
+      />,
+    );
+    expect(grid).not.toHaveClass("links-tabs__grid--lined");
+    expect(grid.style.getPropertyValue("--links-grid-rules")).toBe("");
+    expect(
+      within(grid).getByRole("link", { name: "Bravo" }).parentElement,
+    ).not.toHaveClass("links-tabs__cell");
+  });
+
   it("rounds the first row's outer corner when subsequent tabs wrap", () => {
     vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockImplementation(
       function (this: HTMLElement) {

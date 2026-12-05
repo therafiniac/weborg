@@ -290,6 +290,10 @@ describe("Quick Links settings", () => {
       target: { value: "3" },
     });
     await user.click(screen.getByText("Tabs and panel"));
+    const panelLayout = screen.getByRole("combobox", { name: "Panel layout" });
+    expect(panelLayout).toHaveDisplayValue("Lined grid");
+    await user.selectOptions(panelLayout, "cards");
+    expect(latest().style.panelLayout).toBe("cards");
     fireEvent.change(screen.getByLabelText(/^Panel padding/), {
       target: { value: "26" },
     });
