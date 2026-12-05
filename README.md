@@ -10,8 +10,18 @@ Free and open source. No Weborg account, analytics, or tracking.
 
 [![MIT licence](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
-> **Current build:** v0.2.7. Install the published version from [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/weborg/)
+> **Current build:** v0.2.8. Install the published version from [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/weborg/)
 > or get a browser package from the [latest GitHub release](https://github.com/therafiniac/weborg/releases/latest).
+
+## Screenshots
+
+![Weborg's dark dashboard with colour-coded Quick Links tabs, a seven-day forecast, a clock, a reminder, and hidden tasks and calendar events](docs/screenshots/01-weborg-dashboard.png)
+
+| Settings                                                                                                                                | Settings                                                                                                                                |
+| --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| ![Weather background settings with city and dimming controls](docs/screenshots/02-weborg-weather-background.png) **Weather background** | ![Appearance settings with theme, widget surface, and text controls](docs/screenshots/03-weborg-appearance-settings.png) **Appearance** |
+| ![Quick Links settings showing the add-link form and folder list](docs/screenshots/04-weborg-quick-links-settings.png) **Quick Links**  | ![Widget settings showing the dashboard widget list and add controls](docs/screenshots/05-weborg-widget-settings.png) **Widgets**       |
+| ![Password settings for the dashboard and for hidden tasks](docs/screenshots/06-weborg-password-settings.png) **Password**              | ![Backup settings showing Export, Import, and Reset controls](docs/screenshots/07-weborg-backup-settings.png) **Backup**                |
 
 ## Features
 
@@ -20,8 +30,9 @@ Free and open source. No Weborg account, analytics, or tracking.
 - **Position layouts:** stack widgets or show them one at a time with a
   carousel of up to five widgets. Enable a carousel for any position or all
   nine under **Settings → Widgets → Position layout**.
-- **Quick links:** tiles or plain links, folders, tabs, website icons
-  (optional), drag to reorder, and number keys to open links (1–9).
+- **Quick links:** tiles or plain links, colour-coded folders and tabs, lined
+  grids or cards inside a tab, optional website icons, drag to reorder, and
+  number keys to open links (1–9).
 - **Todoist:** sign in to connect and see, add, edit, complete and delete tasks; Todoist's own
   views (Inbox, Today, Next 7 days, Upcoming, projects, labels, filters);
   Quick Add syntax with live highlighting (`tomorrow 5pm #Work @call p1`).
@@ -43,7 +54,8 @@ Free and open source. No Weborg account, analytics, or tracking.
 - **Privacy tools:** hide all widgets or just your tasks; lock the page so
   nothing changes; optional password to unlock or to show hidden tasks.
 - **Appearance:** fonts, weights, text size, colour, shadow and spacing,
-  globally or per widget.
+  globally or per widget. Choose Glass, Solid, Outline, or Plain for supported
+  widgets.
 - **Backup:** export and restore your settings as a file.
 - **Accessible:** full keyboard support, visible focus, screen reader
   labels, and reduced motion respected.
@@ -164,9 +176,9 @@ uses [ical.js](https://github.com/kewisch/ical.js) under the [MPL 2.0](public/li
 
 ### Rebuilding the Firefox Add-on
 
-The v0.2.6 archives were built on Fedora Linux 45 (x86_64) with Node.js
-24.20.0 and npm 11.19.0. From the extracted source archive, run `npm ci`
-and `npm run zip:firefox` to generate the add-on in `.output/`.
+The release build uses Node.js 24.20.0 and npm 11.19.0. From the extracted
+source archive, run `npm ci` and `npm run zip:firefox` to generate the
+add-on in `.output/`.
 
 ### Using a browser other than Chrome
 
