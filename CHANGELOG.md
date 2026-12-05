@@ -3,6 +3,23 @@
 All notable changes to Weborg. Versions follow
 [Semantic Versioning](https://semver.org).
 
+## 0.2.8
+
+### Added
+
+- Choose Glass, Solid, Outline, or Plain surfaces for supported widgets.
+  Set a dashboard default or override it for an individual widget.
+- Give Quick Links folders their own colours and optionally tint their tab
+  panels. Choose a preset or pick a custom colour.
+- Choose a lined grid or cards for the links inside each Quick Links tab
+  panel.
+
+### Changed
+
+- Quick Links tabs wrap into connected rows above a shared panel.
+- Quick Links uses the shared surface setting. Text, Greeting, and Clock
+  stay unframed.
+
 ## 0.2.7
 
 ### Added
